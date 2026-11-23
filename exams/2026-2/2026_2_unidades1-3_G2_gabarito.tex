@@ -1,0 +1,200 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{XCharter}
+\usepackage[brazilian]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage[xcharter,bigdelims,vvarbb]{newtxmath}
+% newtxmath's operators font requests the fontspec family `XCharter(0)' in OT1;
+% without these substitutions math digits and operator names silently fall back
+% to Computer Modern (LaTeX Font Warning: Font shape `OT1/XCharter(0)/m/n' undefined).
+\DeclareFontFamily{OT1}{XCharter(0)}{}
+\DeclareFontShape{OT1}{XCharter(0)}{m}{n}{<->ssub * XCharter-TLF/m/n}{}
+\DeclareFontShape{OT1}{XCharter(0)}{m}{it}{<->ssub * XCharter-TLF/m/it}{}
+\DeclareFontShape{OT1}{XCharter(0)}{b}{n}{<->ssub * XCharter-TLF/b/n}{}
+\DeclareFontShape{OT1}{XCharter(0)}{bx}{n}{<->ssub * XCharter-TLF/b/n}{}
+\usepackage{enumerate}
+\usepackage{xcolor}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+\begin{document}
+
+%% =============================================================
+%%  Header
+%% =============================================================
+{\Large\bfseries Aprendizado Profundo \textemdash{} Gabarito} \hfill \textbf{Prova G2, Unidades 1 a 3}\\
+Prof. Lucas S. Kupssinskü
+
+\rule{\linewidth}{0.8pt}
+
+%% =============================================================
+%%  Objective questions
+%% =============================================================
+\section*{Questões Objetivas}
+
+\textbf{Quadro de respostas:}
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 \\\hline
+h & c & g & d & b & e & f \\\hline
+\end{tabular}
+\end{center}
+
+\color{blue}
+
+\subsection*{Questão 1 \textemdash{} Resposta: (h)}
+A regra do PLA é $\boldsymbol{\theta} \gets \boldsymbol{\theta} + y^{(i)}\mathbf{X}^{(i)}$, aplicada apenas às instâncias mal classificadas, com $\mathbf{X}^{(i)} = (1;\ x_1;\ x_2)$. Partindo de $\boldsymbol{\theta} = (0;\ 1;\ 1)$:
+\begin{itemize}
+    \item Instância 1, $\mathbf{X} = (1;\ 1;\ 2)$, $y = -1$: $z = 0 + 1 + 2 = 3 \Rightarrow \hat{y} = +1$, erro. $\boldsymbol{\theta} \gets (0;\ 1;\ 1) - (1;\ 1;\ 2) = (-1;\ 0;\ -1)$.
+    \item Instância 2, $\mathbf{X} = (1;\ 2;\ 1)$, $y = +1$: $z = -1 + 0 - 1 = -2 \Rightarrow \hat{y} = -1$, erro. $\boldsymbol{\theta} \gets (-1;\ 0;\ -1) + (1;\ 2;\ 1) = (0;\ 2;\ 0)$.
+    \item Instância 3, $\mathbf{X} = (1;\ -1;\ -1)$, $y = -1$: $z = 0 - 2 + 0 = -2 \Rightarrow \hat{y} = -1$, acerto, sem atualização.
+    \item Instância 4, $\mathbf{X} = (1;\ 1;\ 3)$, $y = -1$: $z = 0 + 2 + 0 = 2 \Rightarrow \hat{y} = +1$, erro. $\boldsymbol{\theta} \gets (0;\ 2;\ 0) - (1;\ 1;\ 3) = (-1;\ 1;\ -3)$.
+\end{itemize}
+\textbf{(a)} $(-2;\ 2;\ -2)$ aplica a atualização também à instância 3, que está corretamente classificada.
+\textbf{(b)} $(0;\ 2;\ 0)$ é o vetor após a instância 2; falta a atualização da instância 4.
+\textbf{(c)} $(2;\ 3;\ 6)$ usa a regra com o sinal trocado, $\boldsymbol{\theta} \gets \boldsymbol{\theta} - y^{(i)}\mathbf{X}^{(i)}$, que afasta o vetor de pesos da resposta correta.
+\textbf{(d)} $(0;\ 1;\ -3)$ deixa $\theta_0$ fora da atualização, ignorando a componente $1$ do truque do \textit{bias}.
+\textbf{(e)} $(-1;\ 0;\ -1)$ é o vetor após a instância 1; faltam duas atualizações.
+\textbf{(f)} $(-2;\ -1;\ -4)$ avalia todas as instâncias com o $\boldsymbol{\theta}$ inicial e soma as correções de uma vez (instâncias 1 e 4), mas o PLA atualiza a cada erro e reavalia com os pesos novos.
+\textbf{(g)} $(1;\ 1;\ -3)$ identifica os mesmos erros (instâncias 1, 2 e 4) e acerta $\theta_1$ e $\theta_2$, mas soma $+1$, $-1$, $+1$ em $\theta_0$ no lugar de $-1$, $+1$, $-1$.
+
+\subsection*{Questão 2 \textemdash{} Resposta: (c)}
+No \textit{backward pass}, $\boldsymbol{\delta}^{(l)} = (\boldsymbol{\delta}^{(l+1)}\mathbf{\Theta}^{(l+1)}) \odot \sigma'(\mathbf{z}^{(l)})$, com $\sigma'(z) = \sigma(z)(1 - \sigma(z)) \leq 0.25$. Cada camada multiplica o gradiente por um fator de no máximo $0.25$ (vezes os pesos), o que produz o decaimento geométrico observado: é a dissipação do gradiente (\textit{vanishing gradient}). As camadas iniciais quase não são atualizadas e a \textit{loss} estagna. A ReLU tem derivada exatamente $1$ para $z > 0$, de modo que o gradiente atravessa as unidades ativas sem encolher.\\
+\textbf{(a)} a taxa de aprendizado escala o passo, mas não altera o gradiente calculado; reduzi-la tornaria as atualizações das camadas iniciais ainda menores.
+\textbf{(b)} o diagnóstico está certo, mas a derivada da tanh vale $1$ apenas em $z = 0$ e tende a zero na saturação; a tanh atenua o problema sem eliminá-lo.
+\textbf{(d)} as medidas mostram gradiente pequeno nas camadas iniciais, o oposto de explosão; o \textit{clipping} só reduz normas grandes.
+\textbf{(e)} a sigmoide nunca produz saída exatamente nula; unidades mortas são um fenômeno da ReLU.
+\textbf{(f)} o diagnóstico está certo, mas cada camada sigmoide adicional acrescenta mais um fator de no máximo $0.25$ ao produto.
+\textbf{(g)} a sigmoide é não linear, então a composição não se reduz a uma transformação afim; isso ocorreria com ativações identidade.
+\textbf{(h)} saídas não centradas em zero não alternam o sinal do gradiente nem explicam o decaimento geométrico da norma; e um \textit{mini batch} maior só reduz a variância da estimativa, sem alterar o fator multiplicativo por camada.
+
+\subsection*{Questão 3 \textemdash{} Resposta: (g)}
+Com $n^{(l-1)} = 128$ e $\sigma_\theta^2 = 1/128$, o fator da recorrência é
+\[
+\frac{n^{(l-1)}}{2}\,\sigma_\theta^2 = \frac{128}{2}\cdot\frac{1}{128} = \frac{1}{2}.
+\]
+Da camada $1$ à camada $11$ a recorrência é aplicada $10$ vezes: $\sigma^2_{z^{(11)}} = (1/2)^{10}\cdot 1 = 1/1024$. A variância se mantém constante quando o fator vale $1$: $\tfrac{128}{2}\,\sigma_\theta^2 = 1 \Rightarrow \sigma_\theta^2 = 2/128 = 1/64$, que é a inicialização He. O valor $1/128$ é a inicialização Xavier, adequada para tanh, e com ReLU faz o sinal se dissipar.\\
+\textbf{(a)} inverte o fator ($2$ por camada) e também a correção ($1/(2n)$ no lugar de $2/n$).
+\textbf{(b)} supõe que $1/n$ já preserva a variância com ReLU, ignorando o fator $1/2$ do segundo momento da ReLU.
+\textbf{(c)} acerta $\sigma_\theta^2$, mas trata o decaimento como linear ($1/(2\cdot 10)$) em vez de geométrico.
+\textbf{(d)} acerta a variância, mas propõe $1/256$, que reduziria o fator para $1/4$.
+\textbf{(e)} acerta $\sigma_\theta^2$, mas inverte o fator, como se a variância dobrasse a cada camada.
+\textbf{(f)} acerta $\sigma_\theta^2$, mas aplica a recorrência uma única vez.
+\textbf{(h)} combina o decaimento linear de (c) com a correção invertida de (d).
+
+\subsection*{Questão 4 \textemdash{} Resposta: (d)}
+\textbf{I é verdadeira:} \textit{logits} iguais geram softmax uniforme, $e^{2}/(3e^{2}) = 1/3$, e a entropia cruzada com alvo \textit{one-hot} é $-\ln(1/3) = \ln 3$.
+
+\textbf{II é verdadeira:} em classificação multirrótulo as classes não competem entre si; cada rótulo é um problema binário com a sua sigmoide e a sua entropia cruzada binária. A softmax imporia probabilidades que somam $1$.
+
+\textbf{III é falsa:} com sigmoide e entropia cruzada binária, $\partial J/\partial z = \hat{y} - y$. Para $\hat{y} \approx 0$ e $y = 1$ o gradiente vale aproximadamente $-1$, o seu maior módulo. O fator $\hat{y}(1-\hat{y})$ da derivada da sigmoide é cancelado pela derivada da entropia cruzada. O comportamento descrito em III é o do custo quadrático com sigmoide, em que $\partial J/\partial z = (\hat{y} - y)\,\hat{y}(1-\hat{y}) \to 0$ na saturação.\\
+\textbf{(a)} e \textbf{(b)} descartam uma das duas asserções verdadeiras.
+\textbf{(c)}, \textbf{(e)}, \textbf{(f)} e \textbf{(g)} aceitam a III.
+\textbf{(h)} rejeita I e II.
+
+\subsection*{Questão 5 \textemdash{} Resposta: (b)}
+\textbf{Campo receptivo.} Uma unidade da segunda convolução $3 \times 3$ enxerga uma janela $3 \times 3$ da saída da primeira, e cada unidade dessa janela enxerga $3 \times 3$ da entrada. Com \textit{stride} $1$, cada camada acrescenta $K - 1 = 2$ ao campo receptivo: $1 + 2 + 2 = 5$, isto é, $5 \times 5$, o mesmo da camada original.
+
+\textbf{Parâmetros}, com $C_i \cdot C_o \cdot K \cdot K$ pesos mais $C_o$ \textit{bias} por camada:
+\[
+\text{pilha: } 2 \cdot (32 \cdot 32 \cdot 3 \cdot 3 + 32) = 2 \cdot 9\,248 = 18\,496,
+\qquad
+\text{original: } 32 \cdot 32 \cdot 5 \cdot 5 + 32 = 25\,632.
+\]
+A pilha cobre a mesma região da entrada com cerca de $28\%$ menos parâmetros e uma não linearidade a mais.\\
+\textbf{(a)} campo receptivo correto, mas $18\,432$ e $25\,600$ omitem os \textit{bias}.
+\textbf{(c)} soma os tamanhos dos \textit{kernels} ($3 + 3$); a segunda camada acrescenta $K - 1$, e não $K$.
+\textbf{(d)} multiplica os tamanhos dos \textit{kernels} ($3 \cdot 3$), o que só ocorreria com \textit{stride} $3$ na primeira camada.
+\textbf{(e)} conta os parâmetros de apenas uma das duas camadas $3 \times 3$.
+\textbf{(f)} supõe que empilhar camadas não aumenta o campo receptivo.
+\textbf{(g)} ignora os canais de entrada de cada \textit{kernel}: $2 \cdot (3 \cdot 3 \cdot 32 + 32) = 640$ e $5 \cdot 5 \cdot 32 + 32 = 832$.
+\textbf{(h)} combina os erros de (c) e (a).
+
+\subsection*{Questão 6 \textemdash{} Resposta: (e)}
+No treinamento, o \textit{batch norm} padroniza cada canal com a média e o desvio padrão do \textit{mini batch} atual. Na inferência não existe esse \textit{mini batch}: com uma única imagem as estatísticas não são estimativas úteis, e com várias a saída de uma imagem passaria a depender das demais. A camada usa então estatísticas fixas, as médias móveis $\mu_{\text{mov}}$ e $\sigma_{\text{mov}}$ guardadas como \textit{buffers} durante o treinamento, e a predição se torna determinística por imagem.\\
+\textbf{(a)} $\gamma$ e $\beta$ são treinados por \textit{backprop} durante o treinamento, quando a camada usa as estatísticas do \textit{mini batch}.
+\textbf{(b)} $\gamma$ e $\beta$ continuam sendo aplicados na inferência; o objetivo das médias móveis não é o custo computacional.
+\textbf{(c)} as médias móveis são \textit{buffers}, não recebem gradiente e ficam congeladas na inferência.
+\textbf{(d)} \textit{overfitting} é um fenômeno do treinamento; as estatísticas do \textit{batch} de teste não ajustam nenhum parâmetro.
+\textbf{(f)} o atalho exige apenas tensores de mesma forma; além disso, após $\gamma$ e $\beta$ as ativações já não têm média $0$ e desvio $1$.
+\textbf{(g)} a explosão da variância com a profundidade é o problema que o \textit{batch norm} resolve no treinamento, com as estatísticas do próprio \textit{mini batch}.
+\textbf{(h)} as médias móveis são acumuladas durante o treinamento, a partir dos \textit{mini batches} de treino; nenhuma estatística do conjunto de teste entra nelas.
+
+\subsection*{Questão 7 \textemdash{} Resposta: (f)}
+Dividir os \textit{logits} por $\tau = 0.5$ equivale a dobrá-los:
+\[
+\exp\!\left(\tfrac{\ln 4}{0.5}\right) = 4^{2} = 16, \qquad
+\exp\!\left(\tfrac{\ln 2}{0.5}\right) = 2^{2} = 4, \qquad
+\exp(0) = 1,
+\]
+\[
+p_1 = \frac{16}{16 + 4 + 1} = \frac{16}{21} \approx 0.762.
+\]
+Com $\tau < 1$ a distribuição fica mais nítida que a de $\tau = 1$, em que $p_1 = 4/7$.\\
+\textbf{(a)} $0.286$ multiplica por $\tau$ a probabilidade de $\tau = 1$ ($0.5 \cdot 4/7$), mas a temperatura atua nos \textit{logits}.
+\textbf{(b)} $0.333$ é a distribuição uniforme, limite de $\tau \to \infty$.
+\textbf{(c)} $0.453$ multiplica os \textit{logits} por $\tau$ em vez de dividir, o que corresponde a $\tau = 2$: $2/(2 + \sqrt{2} + 1)$.
+\textbf{(d)} $0.571 = 4/7$ ignora a temperatura ($\tau = 1$).
+\textbf{(e)} $0.667$ normaliza os \textit{logits} sem a exponencial: $\ln 4/(\ln 4 + \ln 2)$.
+\textbf{(g)} $0.842 = 16/19$ aplica a temperatura apenas ao \textit{logit} do primeiro \textit{token}.
+\textbf{(h)} $1.000$ é o limite $\tau \to 0$ (\textit{argmax}), que $\tau = 0.5$ ainda está longe de atingir.
+
+\color{black}
+\rule{\linewidth}{0.4pt}
+
+%% =============================================================
+%%  Dissertative question
+%% =============================================================
+\section*{Questão Dissertativa}
+
+\color{blue}
+
+\subsection*{Questão 8 \textemdash{} \textit{Forward}, \textit{backward} e passo de descida de gradiente}
+
+\textbf{(a)} (1{,}0) \textit{Forward pass}:
+\begin{align*}
+    z^{(1)}_1 &= 2 \cdot 1 + 1 \cdot (-1) + 0.5 = 1.5, &
+    z^{(1)}_2 &= 2 \cdot (-1) + 1 \cdot 0.5 + 0 = -1.5, \\
+    \mathbf{z}^{(1)} &= (1.5;\ -1.5), &
+    \mathbf{a}^{(1)} &= \mathrm{ReLU}(\mathbf{z}^{(1)}) = (1.5;\ 0), \\
+    \hat{y} &= 1.5 \cdot 2 + 0 \cdot (-1) - 1 = 2, &
+    J &= \tfrac{1}{2}(1 - 2)^2 = 0.5.
+\end{align*}
+Critério: $0.5$ pela camada oculta ($\mathbf{z}^{(1)}$ e $\mathbf{a}^{(1)}$) e $0.5$ por $\hat{y}$ e $J$.
+
+\textbf{(b)} (1{,}0) \textit{Backward pass}. A saída é linear, então
+\[
+\delta^{(2)} = \frac{\partial J}{\partial z^{(2)}} = \hat{y} - y = 2 - 1 = 1.
+\]
+\[
+\frac{\partial J}{\partial \mathbf{\Theta}^{(2)}} = \delta^{(2)}\,\mathbf{a}^{(1)} = \begin{bmatrix} 1.5 & 0 \end{bmatrix}.
+\]
+\[
+\boldsymbol{\delta}^{(1)} = \bigl(\delta^{(2)}\,\mathbf{\Theta}^{(2)}\bigr) \odot \mathrm{ReLU}'(\mathbf{z}^{(1)}) = (2;\ -1) \odot (1;\ 0) = (2;\ 0).
+\]
+\[
+\frac{\partial J}{\partial \mathbf{\Theta}^{(1)}} = {\boldsymbol{\delta}^{(1)}}^{\top}\mathbf{x} = \begin{bmatrix} 2 \\ 0 \end{bmatrix}\begin{bmatrix} 2 & 1 \end{bmatrix} = \begin{bmatrix} 4 & 2 \\ 0 & 0 \end{bmatrix},
+\qquad
+\frac{\partial J}{\partial \mathbf{b}^{(1)}} = \boldsymbol{\delta}^{(1)} = \begin{bmatrix} 2 & 0 \end{bmatrix}.
+\]
+Critério: $0.5$ por $\delta^{(2)}$ e $\partial J/\partial \mathbf{\Theta}^{(2)}$; $0.5$ por $\boldsymbol{\delta}^{(1)}$, $\partial J/\partial \mathbf{\Theta}^{(1)}$ e $\partial J/\partial \mathbf{b}^{(1)}$.
+
+\textbf{(c)} (1{,}0) Passo de descida de gradiente, $\mathbf{\Theta} \gets \mathbf{\Theta} - \eta\,\partial J/\partial \mathbf{\Theta}$, com $\eta = 0.1$:
+\[
+\mathbf{\Theta}^{(2)} \gets \begin{bmatrix} 2 & -1 \end{bmatrix} - 0.1 \cdot \begin{bmatrix} 1.5 & 0 \end{bmatrix} = \begin{bmatrix} 1.85 & -1 \end{bmatrix},
+\]
+\[
+\mathbf{\Theta}^{(1)} \gets \begin{bmatrix} 1 & -1 \\ -1 & 0.5 \end{bmatrix} - 0.1 \cdot \begin{bmatrix} 4 & 2 \\ 0 & 0 \end{bmatrix} = \begin{bmatrix} 0.6 & -1.2 \\ -1 & 0.5 \end{bmatrix}.
+\]
+
+\textit{Explicação esperada:} a segunda unidade oculta está inativa nesta instância ($z^{(1)}_2 = -1.5 < 0$). No \textit{forward}, $a^{(1)}_2 = 0$, e como $\partial J/\partial \theta^{(2)}_2 = \delta^{(2)}\,a^{(1)}_2 = 0$, o peso $\theta^{(2)}_2$ fica inalterado: a predição $\hat{y}$ não depende dele. No \textit{backward}, $\mathrm{ReLU}'(z^{(1)}_2) = 0$ anula $\delta^{(1)}_2$, de modo que a segunda linha de $\partial J/\partial \mathbf{\Theta}^{(1)}$ é nula e os pesos que chegam a essa unidade também ficam inalterados. Critério: $0.5$ pelos valores atualizados de $\mathbf{\Theta}^{(2)}$ e $\mathbf{\Theta}^{(1)}$ e $0.5$ pela explicação que relaciona a unidade inativa ($a^{(1)}_2 = 0$ e $\mathrm{ReLU}'(z^{(1)}_2) = 0$) aos gradientes nulos.
+
+\color{black}
+
+\end{document}

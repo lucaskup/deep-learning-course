@@ -1,0 +1,374 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{XCharter}
+\usepackage[brazilian]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage[xcharter,bigdelims,vvarbb]{newtxmath}
+% newtxmath's operators font requests the fontspec family `XCharter(0)' in OT1;
+% without these substitutions math digits and operator names silently fall back
+% to Computer Modern (LaTeX Font Warning: Font shape `OT1/XCharter(0)/m/n' undefined).
+\DeclareFontFamily{OT1}{XCharter(0)}{}
+\DeclareFontShape{OT1}{XCharter(0)}{m}{n}{<->ssub * XCharter-TLF/m/n}{}
+\DeclareFontShape{OT1}{XCharter(0)}{m}{it}{<->ssub * XCharter-TLF/m/it}{}
+\DeclareFontShape{OT1}{XCharter(0)}{b}{n}{<->ssub * XCharter-TLF/b/n}{}
+\DeclareFontShape{OT1}{XCharter(0)}{bx}{n}{<->ssub * XCharter-TLF/b/n}{}
+\usepackage{enumerate}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+\newcommand{\thetav}{\boldsymbol{\theta}}
+
+\renewcommand{\arraystretch}{1.4}
+
+% Cabeçalho de bloco temático do formulário
+\newcommand{\bloco}[1]{%
+  \par\vspace{0.3em}%
+  {\bfseries\large #1}\par%
+  \vspace{-0.4em}{\color{gray!60}\rule{\linewidth}{0.4pt}}\par%
+}
+
+\begin{document}
+
+%% =============================================================
+%%  Header
+%% =============================================================
+{\Large\bfseries Aprendizado Profundo} \hfill \textbf{Prova G2, Unidades 4, 5 e CLIP}\\
+Prof. Lucas S. Kupssinskü \hfill Data: \rule{3cm}{0.4pt}\\[0.4em]
+Nome: \rule{12cm}{0.4pt}
+
+\rule{\linewidth}{0.8pt}
+
+%% =============================================================
+%%  Response grid
+%% =============================================================
+\textbf{Quadro de respostas (questões objetivas):}\par\vspace{0.3em}
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Questão} & \textbf{a} & \textbf{b} & \textbf{c} & \textbf{d} & \textbf{e} & \textbf{f} & \textbf{g} & \textbf{h} \\\hline
+1  & & & & & & & & \\\hline
+2  & & & & & & & & \\\hline
+3  & & & & & & & & \\\hline
+4  & & & & & & & & \\\hline
+5  & & & & & & & & \\\hline
+6  & & & & & & & & \\\hline
+7  & & & & & & & & \\\hline
+8  & & & & & & & & \\\hline
+9  & & & & & & & & \\\hline
+10 & & & & & & & & \\\hline
+\end{tabular}
+\end{center}
+
+\textit{O formulário está na última página da prova.}
+
+\rule{\linewidth}{0.4pt}
+
+%% =============================================================
+%%  Objective questions  (10 x 1,0 = 10,0 pts)
+%% =============================================================
+\section*{Questões Objetivas (10{,}0 pts)}
+\textit{Cada questão possui apenas uma alternativa correta. Marque a letra escolhida no quadro de respostas.}
+
+\begin{enumerate}[1)]
+\enlargethispage{2\baselineskip}
+
+%% ---------- Q1 (U4): OBJ-D architectural-purpose recall (why the KV-cache stays valid: causal mask) ----------
+\item (1{,}0) Na geração autorregressiva com um modelo \textit{decoder-only}, o KV-cache guarda os vetores $\mathbf{k}$ e $\mathbf{v}$ de cada \textit{token} já processado, em todas as camadas, e os reutiliza nos passos seguintes sem recalculá-los. Qual propriedade da arquitetura garante que os vetores guardados continuam corretos depois que novos \textit{tokens} são acrescentados à sequência?
+
+\begin{enumerate}[a)]
+    \item As conexões residuais: cada bloco soma sua entrada à própria saída, e por isso os vetores das primeiras camadas chegam inalterados ao cache.
+    \item A \textit{layer normalization}: as ativações de cada posição têm média e variância fixas, e por isso seus valores independem do restante da sequência.
+    \item O \textit{weight tying}: a tabela de \textit{embedding} e a LM \textit{head} usam a mesma matriz, e por isso os vetores guardados valem na entrada e na saída.
+    \item A máscara causal: a representação de cada posição depende apenas das posições anteriores a ela, e por isso não muda quando novos \textit{tokens} chegam.
+    \item O \textit{positional encoding}: cada posição recebe um vetor próprio e fixo, e por isso suas projeções $\mathbf{k}$ e $\mathbf{v}$ ficam determinadas apenas pelo índice.
+    \item A FFN aplicada por posição: cada \textit{token} é processado de forma isolada, e por isso nenhuma camada mistura informação entre posições distintas.
+    \item A \textit{softmax} da atenção: os pesos de cada linha somam sempre $1$, e por isso acrescentar novos \textit{tokens} não altera os pesos das posições antigas.
+    \item A divisão em várias cabeças: cada cabeça tem projeções próprias, e por isso os vetores de uma posição não dependem dos vetores de outra posição.
+\end{enumerate}
+
+%% ---------- Q2 (U4): OBJ-A numerical (BPE vs WordPiece merge criterion) ----------
+\item (1{,}0) Durante o treinamento de um \textit{tokenizer}, o vocabulário corrente contém os símbolos \texttt{t}, \texttt{h}, \texttt{e}, \texttt{q} e \texttt{u}. As tabelas mostram a frequência de cada símbolo no corpus e a frequência de cada par adjacente candidato a \textit{merge}:
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+Símbolo $x$ & \texttt{t} & \texttt{h} & \texttt{e} & \texttt{q} & \texttt{u} \\\hline
+$\mathrm{freq}(x)$ & 30 & 20 & 40 & 4 & 10 \\\hline
+\end{tabular}
+\qquad
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Par $(x, y)$ & \texttt{(t,h)} & \texttt{(h,e)} & \texttt{(q,u)} & \texttt{(u,e)} \\\hline
+$\mathrm{freq}(xy)$ & 18 & 16 & 4 & 5 \\\hline
+\end{tabular}
+\end{center}
+
+Qual par seria mesclado nesta iteração pelo BPE e qual seria mesclado pelo WordPiece, respectivamente?
+
+\begin{enumerate}[a)]
+    \item BPE: \texttt{(t,h)}; \quad WordPiece: \texttt{(q,u)}
+    \item BPE: \texttt{(t,h)}; \quad WordPiece: \texttt{(t,h)}
+    \item BPE: \texttt{(q,u)}; \quad WordPiece: \texttt{(t,h)}
+    \item BPE: \texttt{(t,h)}; \quad WordPiece: \texttt{(h,e)}
+    \item BPE: \texttt{(h,e)}; \quad WordPiece: \texttt{(q,u)}
+    \item BPE: \texttt{(q,u)}; \quad WordPiece: \texttt{(q,u)}
+    \item BPE: \texttt{(t,h)}; \quad WordPiece: \texttt{(u,e)}
+    \item BPE: \texttt{(h,e)}; \quad WordPiece: \texttt{(t,h)}
+\end{enumerate}
+
+%% ---------- Q3 (U4): OBJ-A numerical (multi-head attention parameter count vs number of heads) ----------
+\item (1{,}0) Uma camada de \textit{multi-head self-attention} tem $d_\text{model} = 512$ e $H = 8$ cabeças, com $d_k = d_v = d_\text{model}/H$. Cada cabeça tem projeções próprias $\mathbf{W}_Q^{(i)}, \mathbf{W}_K^{(i)}, \mathbf{W}_V^{(i)} \in \mathbb{R}^{d_\text{model} \times d_k}$, e a concatenação das saídas das cabeças passa por $\mathbf{W}_O \in \mathbb{R}^{d_\text{model} \times d_\text{model}}$. Nenhuma projeção tem \textit{bias}. Quantos parâmetros a camada tem, e o que acontece com esse total se o número de cabeças passar para $H = 16$, mantida a relação $d_k = d_v = d_\text{model}/H$?
+
+\begin{enumerate}[a)]
+    \item $786\,432$ parâmetros; com $H = 16$ o total não muda.
+    \item $786\,432$ parâmetros; com $H = 16$ o total dobra.
+    \item $1\,048\,576$ parâmetros; com $H = 16$ o total não muda.
+    \item $1\,048\,576$ parâmetros; com $H = 16$ o total dobra.
+    \item $1\,048\,576$ parâmetros; com $H = 16$ o total cai pela metade.
+    \item $6\,553\,600$ parâmetros; com $H = 16$ o total dobra.
+    \item $6\,553\,600$ parâmetros; com $H = 16$ o total não muda.
+    \item $360\,448$ parâmetros; com $H = 16$ o total não muda.
+\end{enumerate}
+
+%% ---------- Q4 (U4): OBJ-A numerical (RoPE: same content, scores set by the relative offset) ----------
+\pagebreak
+\item (1{,}0) Uma camada de atenção causal usa RoPE com $d = 2$ (um único bloco de rotação) e, para facilitar as contas, frequência $\theta = \pi/2$. A \textit{query} da posição $i = 3$ é $\mathbf{q} = [\,2,\;0\,]$. As \textit{keys} das posições $j = 0, 1, 2, 3$ têm todas o mesmo vetor antes da rotação, $\mathbf{k} = [\,0,\;3\,]$ (o mesmo \textit{token} repetido quatro vezes). Desconsiderando o fator $1/\sqrt{d}$, qual é o vetor de \textit{scores} abaixo?
+\[\bigl[\,\text{score}(3,0),\;\;\text{score}(3,1),\;\;\text{score}(3,2),\;\;\text{score}(3,3)\,\bigr]\]
+
+\begin{enumerate}[a)]
+    \item $[\,0,\;0,\;0,\;0\,]$
+    \item $[\,6,\;0,\;-6,\;0\,]$
+    \item $[\,0,\;-6,\;0,\;6\,]$
+    \item $[\,6,\;6,\;6,\;6\,]$
+    \item $[\,-6,\;-4,\;-2,\;0\,]$
+    \item $[\,0,\;6,\;0,\;-6\,]$
+    \item $[\,-6,\;0,\;6,\;0\,]$
+    \item $[\,6,\;0,\;6,\;0\,]$
+\end{enumerate}
+
+%% ---------- Q5 (U4): OBJ-C scenario diagnostic ([CLS] of vanilla BERT as sentence embedding) ----------
+\item (1{,}0) Uma equipe monta uma busca semântica sobre perguntas frequentes. Cada frase é passada isoladamente por um BERT pré-treinado com MLM e NSP, sem nenhum ajuste, o estado final do \texttt{[CLS]} é guardado como \textit{embedding} da frase, e as frases são comparadas por similaridade do cosseno. Na avaliação, o \textit{ranking} obtido é pior que o de uma média de \textit{embeddings} estáticos GloVe. Qual é o diagnóstico e a correção mais adequada?
+
+\begin{enumerate}[a)]
+    \item O WordPiece fragmenta as frases em subpalavras e dilui o significado de cada termo; trocar por um \textit{tokenizer} em nível de palavra recupera a similaridade entre as frases.
+    \item O cosseno descarta a norma dos vetores, que é onde o BERT guarda a informação semântica; comparar os estados do \texttt{[CLS]} por produto interno sem normalização corrige o \textit{ranking}.
+    \item O \texttt{[CLS]} fica na primeira posição e só atende aos \textit{tokens} à sua direita; usar o estado do \texttt{[SEP]} final, que enxerga a frase inteira, produz um \textit{embedding} adequado.
+    \item O \texttt{[MASK]} não aparece na inferência, o que tira a entrada da distribuição de pré-treino; mascarar $15\%$ dos \textit{tokens} de cada frase antes de codificá-la corrige o descompasso.
+    \item O pré-treino não otimiza o cosseno entre vetores de frases codificadas separadamente; ajustar o modelo como \textit{bi-encoder}, com perda contrastiva sobre pares de frases, reorganiza o espaço.
+    \item O estado do \texttt{[CLS]} depende do contexto e por isso muda a cada frase; usar a linha do \texttt{[CLS]} na tabela de \textit{embeddings} de entrada, que é estática, estabiliza a comparação.
+    \item O \textit{segment embedding} da frase B fica sem uso quando a entrada tem uma só frase; duplicar cada frase na forma \texttt{[CLS] A [SEP] A [SEP]} devolve ao modelo o formato visto no NSP.
+    \item O BERT base tem só $12$ camadas e não chega a compor o significado da frase; extrair o \texttt{[CLS]} de um modelo com $24$ camadas, também sem ajuste, resolve o problema de \textit{ranking}.
+\end{enumerate}
+
+%% ---------- Q6 (U4): OBJ-E fill-in-the-blanks (LoRA) ----------
+\pagebreak
+\item (1{,}0) Assinale a alternativa que preenche corretamente as lacunas do parágrafo abaixo.
+
+\begin{quote}
+``Ao aplicar LoRA a uma projeção $\mathbf{W}_0 \in \mathbb{R}^{d \times k}$ de um LLM, os pesos de $\mathbf{W}_0$ \textbf{(1)} durante o ajuste. Antes do primeiro passo de gradiente, a saída da camada adaptada \textbf{(2)}, por causa da forma como $\mathbf{A}$ e $\mathbf{B}$ são inicializadas. Para servir o modelo ajustado, \textbf{(3)}.''
+\end{quote}
+
+\begin{enumerate}[a)]
+    \item (1) recebem gradiente com taxa de aprendizado reduzida; (2) coincide com a do modelo base; (3) o produto $\tfrac{\alpha}{r}\mathbf{B}\mathbf{A}$ é somado a $\mathbf{W}_0$, sem custo extra de inferência
+    \item (1) ficam congelados, sem receber gradiente; (2) coincide com a do modelo base; (3) o produto $\tfrac{\alpha}{r}\mathbf{B}\mathbf{A}$ é somado a $\mathbf{W}_0$, sem custo extra de inferência
+    \item (1) ficam congelados, sem receber gradiente; (2) difere da do modelo base por um termo aleatório; (3) o produto $\tfrac{\alpha}{r}\mathbf{B}\mathbf{A}$ é somado a $\mathbf{W}_0$, sem custo extra de inferência
+    \item (1) ficam congelados, sem receber gradiente; (2) coincide com a do modelo base; (3) $\mathbf{B}$ e $\mathbf{A}$ precisam ficar como camadas à parte, com custo extra por \textit{token} gerado
+    \item (1) recebem gradiente com taxa de aprendizado reduzida; (2) difere da do modelo base por um termo aleatório; (3) o produto $\tfrac{\alpha}{r}\mathbf{B}\mathbf{A}$ é somado a $\mathbf{W}_0$, sem custo extra de inferência
+    \item (1) recebem gradiente com taxa de aprendizado reduzida; (2) coincide com a do modelo base; (3) $\mathbf{B}$ e $\mathbf{A}$ precisam ficar como camadas à parte, com custo extra por \textit{token} gerado
+    \item (1) ficam congelados, sem receber gradiente; (2) difere da do modelo base por um termo aleatório; (3) $\mathbf{B}$ e $\mathbf{A}$ precisam ficar como camadas à parte, com custo extra por \textit{token} gerado
+    \item (1) recebem gradiente com taxa de aprendizado reduzida; (2) difere da do modelo base por um termo aleatório; (3) $\mathbf{B}$ e $\mathbf{A}$ precisam ficar como camadas à parte, com custo extra por \textit{token} gerado
+\end{enumerate}
+
+%% ---------- Q7 (U5): OBJ-J plot interpretation + numerical (optimal discriminator) ----------
+\item (1{,}0) O gráfico mostra a densidade dos dados reais $P(x)$ (linha cheia) e a densidade das amostras de um gerador $P^{*}(x)$ (linha tracejada), ambas constantes em cada um dos quatro trechos do intervalo $[0, 4]$.
+
+\begin{center}
+\begin{tikzpicture}[>=stealth, every node/.style={font=\small}, xscale=2.3, yscale=5.2]
+    % grid and axes
+    \foreach \y in {0.1,0.2,0.3,0.4,0.5,0.6} {
+        \draw[gray!40, thin] (0,\y) -- (4,\y);
+        \node[left] at (0,\y) {$\y$};
+    }
+    \draw[->] (0,0) -- (4.3,0) node[right] {$x$};
+    \draw[->] (0,0) -- (0,0.72) node[above] {densidade};
+    \foreach \x in {0,1,2,3,4} {
+        \draw (\x,0) -- (\x,-0.015) node[below] {$\x$};
+    }
+    % generated density P* (dashed)
+    \draw[very thick, dashed] (0,0) -- (1,0) -- (1,0.1) -- (2,0.1) -- (2,0.6) -- (3,0.6) -- (3,0.3) -- (4,0.3) -- (4,0);
+    % real density P (solid)
+    \draw[very thick] (0,0) -- (0,0.5) -- (1,0.5) -- (1,0.3) -- (2,0.3) -- (2,0.2) -- (3,0.2) -- (3,0) -- (4,0);
+    % labels
+    \node[above] at (0.5,0.5) {$P$};
+    \node[above] at (2.5,0.6) {$P^{*}$};
+    % query points
+    \foreach \x/\n in {0.5/x_A, 1.5/x_B, 2.5/x_C} {
+        \fill (\x,0) circle[x radius=0.02, y radius=0.0088];
+        \node[below] at (\x,-0.015) {$\n$};
+    }
+\end{tikzpicture}
+\end{center}
+
+Quais são as saídas do discriminador ótimo nos pontos marcados, $\bigl(D^{*}(x_A),\; D^{*}(x_B),\; D^{*}(x_C)\bigr)$?
+
+\begin{enumerate}[a)]
+    \item $(\,0.50,\;0.30,\;0.20\,)$
+    \item $(\,0.00,\;0.25,\;0.75\,)$
+    \item $(\,0.50,\;0.50,\;0.50\,)$
+    \item $(\,0.50,\;0.20,\;-0.40\,)$
+    \item $(\,0.25,\;0.20,\;0.40\,)$
+    \item $(\,1.00,\;1.00,\;0.00\,)$
+    \item $(\,0.00,\;0.10,\;0.60\,)$
+    \item $(\,1.00,\;0.75,\;0.25\,)$
+\end{enumerate}
+
+%% ---------- Q8 (U5): OBJ-A numerical (affine coupling: inverse pass and log-determinant) ----------
+\pagebreak
+\enlargethispage{3\baselineskip}
+\item (1{,}0) Uma camada \textit{affine coupling} de um \textit{normalizing flow} recebeu uma entrada $\mathbf{x} = (\mathbf{x}^{A}, \mathbf{x}^{B}) \in \mathbb{R}^{4}$ e produziu $\mathbf{z} = (\mathbf{z}^{A}, \mathbf{z}^{B})$ com $\mathbf{z}^{A} = (1,\; 2)$ e $\mathbf{z}^{B} = (7,\; 1)$. Reavaliada em $\mathbf{x}^{A} = \mathbf{z}^{A}$, a \textit{coupling network} devolve $\mathbf{s} = (\ln 2,\; \ln 3)$ e $\mathbf{t} = (1,\; 4)$. Quais são o vetor $\mathbf{x}^{B}$ recuperado pela inversa e o valor de $\log\left|\det J\right|$ da transformação \textit{forward}?
+
+\begin{enumerate}[a)]
+    \item $\mathbf{x}^{B} = (3,\; -1)$ \; e \; $\log\left|\det J\right| = 6$
+    \item $\mathbf{x}^{B} = (12,\; -9)$ \; e \; $\log\left|\det J\right| = \ln 6$
+    \item $\mathbf{x}^{B} = (2.5,\; -3.67)$ \; e \; $\log\left|\det J\right| = \ln 6$
+    \item $\mathbf{x}^{B} = (15,\; 7)$ \; e \; $\log\left|\det J\right| = \ln 6$
+    \item $\mathbf{x}^{B} = (3,\; -1)$ \; e \; $\log\left|\det J\right| = -\ln 6$
+    \item $\mathbf{x}^{B} = (3,\; -1)$ \; e \; $\log\left|\det J\right| = \ln 6$
+    \item $\mathbf{x}^{B} = (12,\; -9)$ \; e \; $\log\left|\det J\right| = 6$
+    \item $\mathbf{x}^{B} = (3,\; -1)$ \; e \; $\log\left|\det J\right| = \ln 5$
+\end{enumerate}
+
+%% ---------- Q9 (U5): OBJ-C scenario diagnostic (CFG without condition dropout) ----------
+\item (1{,}0) Uma equipe treina um modelo difusor texto-para-imagem em que a U-Net recebe a legenda $c$ em \textbf{todos} os exemplos de treino. Na amostragem com peso de guiamento $w = 0$, as imagens são nítidas e coerentes com o \textit{prompt}. Ao usar \textit{classifier-free guidance}, passando o \textit{token} nulo $\varnothing$ à rede para obter a segunda predição, as imagens se degradam em artefatos para todo $w > 0$ testado, inclusive valores pequenos como $w = 0.5$. Qual é o diagnóstico e a correção mais adequada?
+
+\begin{enumerate}[a)]
+    \item O peso de guiamento está alto demais e satura as imagens; restringir $w$ a valores positivos menores que $0.5$ elimina os artefatos sem retreinar a rede.
+    \item O \textit{noise schedule} adiciona pouco ruído e $\mathbf{z}_T$ ainda guarda informação de $\mathbf{x}$; aumentar os valores de $\beta_t$ no treino torna o guiamento estável.
+    \item A rede nunca foi treinada com a condição nula, e $\mathbf{g}_t[\mathbf{z}_t, \varnothing]$ é uma predição arbitrária; retreinar trocando $c$ por $\varnothing$ em cerca de $10\%$ dos exemplos corrige.
+    \item O guiamento multiplica por $(1 + w)$ o ruído $\sigma_t\,\boldsymbol{\epsilon}$ somado a cada passo reverso; fixar $\sigma_t = 0$ durante a amostragem guiada elimina os artefatos observados.
+    \item O \textit{encoder} de texto ficou congelado e seus \textit{embeddings} não acompanham a U-Net; treinar o \textit{encoder} de texto junto com a U-Net torna o guiamento estável.
+    \item A rede prevê o ruído $\boldsymbol{\epsilon}$, e a combinação linear do guiamento só vale para imagens; reparametrizar a rede para prever $\mathbf{x}$ diretamente corrige a amostragem.
+    \item O guiamento só é válido em difusão no espaço latente de um VAE; mover a difusão dos \textit{pixels} para o latente, mantendo o mesmo treino, elimina os artefatos.
+    \item O \textit{time embedding} não é reescalado por $w$ e a rede recebe um passo $t$ inconsistente; multiplicar o \textit{time embedding} por $(1 + w)$ na amostragem corrige.
+\end{enumerate}
+
+%% ---------- Q10 (CLIP): OBJ-A numerical (symmetric InfoNCE on a 2x2 similarity matrix) ----------
+\item (1{,}0) Em um passo de treino do CLIP com \textit{batch} de $N = 2$ pares (imagem, legenda) e temperatura $\tau = 0.5$, as duas imagens são quase idênticas e recebem o mesmo \textit{embedding} ($\mathbf{u}_1 = \mathbf{u}_2$). A matriz de similaridade resultante, com imagens nas linhas e legendas nas colunas, é $\mathbf{S} = \bigl[\begin{smallmatrix} 0.9 & 0.4 \\ 0.9 & 0.4 \end{smallmatrix}\bigr]$ (primeira linha $0.9,\ 0.4$; segunda linha $0.9,\ 0.4$). Qual é o valor da perda simétrica $\mathcal{L}_{\text{CLIP}}$ para esse \textit{batch}?
+
+\begin{enumerate}[a)]
+    \item $0.313$
+    \item $0.693$
+    \item $0.709$
+    \item $0.753$
+    \item $0.813$
+    \item $1.313$
+    \item $1.506$
+    \item $3.013$
+\end{enumerate}
+
+\end{enumerate}
+
+%% =============================================================
+%%  Formulário (última página)
+%% =============================================================
+\newgeometry{top=1cm,bottom=1cm,left=1.6cm,right=1.6cm}
+\renewcommand{\bloco}[1]{\par\vspace{0.1em}{\bfseries\normalsize #1}\par\vspace{-0.6em}{\color{gray!60}\rule{\linewidth}{0.4pt}}\par}
+\footnotesize
+\setlength{\parskip}{0.25em}
+\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+{\Large\bfseries Aprendizado Profundo} \hfill \textbf{Formulário, Prova G2, Unidades 4, 5 e CLIP}\\
+Prof. Lucas S. Kupssinskü
+
+\rule{\linewidth}{0.8pt}
+
+\bloco{Matemática Básica}
+
+\textbf{Softmax de dois \textit{logits}:} $\dfrac{e^{a}}{e^{a} + e^{b}} = \dfrac{1}{1 + e^{\,b-a}}$.
+
+\textbf{Logaritmos:} $\ln(ab) = \ln a + \ln b$, \quad $\ln(a/b) = \ln a - \ln b$, \quad $e^{\ln a} = a$, \quad $e^{-\ln a} = 1/a$.
+
+\textbf{Valores úteis:} $\ln 2 \approx 0.693$, \ $\ln(1 + e^{-1}) \approx 0.313$, \ $\ln(1 + e^{-0.5}) \approx 0.474$, \ $\ln(1 + e^{0.5}) \approx 0.974$, \ $\ln(1 + e) \approx 1.313$.
+
+\textbf{Ângulos:} $\cos 0 = 1$, \ $\sin 0 = 0$; \quad $\cos\tfrac{\pi}{2} = 0$, \ $\sin\tfrac{\pi}{2} = 1$; \quad $\cos\pi = -1$, \ $\sin\pi = 0$; \quad $\cos\tfrac{3\pi}{2} = 0$, \ $\sin\tfrac{3\pi}{2} = -1$; \quad $\cos(\varphi + 2\pi) = \cos\varphi$, \ $\sin(\varphi + 2\pi) = \sin\varphi$.
+
+\bloco{Atenção e Positional Encoding}
+
+\textbf{Multi-head attention} ($H$ cabeças, cada uma com $d_k = d_v = d_\text{model}/H$; número de parâmetros de uma matriz $\mathbf{W} \in \mathbb{R}^{a \times b}$: $a \cdot b$):
+\[
+  \mathrm{MultiHead}(\mathbf{X}) = \mathrm{Concat}\bigl(\mathbf{H}_1, \dots, \mathbf{H}_H\bigr)\,\mathbf{W}_O,
+  \qquad
+  \mathbf{H}_i = \mathrm{attention}\bigl(\mathbf{X}\mathbf{W}_Q^{(i)},\, \mathbf{X}\mathbf{W}_K^{(i)},\, \mathbf{X}\mathbf{W}_V^{(i)}\bigr).
+\]
+\textbf{RoPE} (rotação de $\mathbf{q}$ e $\mathbf{k}$ dentro da atenção, um bloco $2\times 2$ por frequência; $i$ é a posição da \textit{query} e $j$ a da \textit{key}):
+\[
+  \mathbf{R}_\theta(i) = \begin{pmatrix} \cos(i\theta) & -\sin(i\theta) \\ \sin(i\theta) & \phantom{-}\cos(i\theta) \end{pmatrix},
+  \qquad
+  \text{score}(i,j) = \mathbf{q}_i^\top \mathbf{R}_\theta(i)^\top \mathbf{R}_\theta(j)\, \mathbf{k}_j = \mathbf{q}_i^\top \mathbf{R}_\theta(j{-}i)\, \mathbf{k}_j.
+\]
+
+\bloco{Tokenização}
+
+\textbf{BPE} (mescla o par adjacente mais frequente) \textbf{e WordPiece} (mescla o par de maior \textit{score}):
+\[
+  (x, y)^{*}_{\text{BPE}} = \arg\max_{(x,\,y)} \mathrm{freq}(xy),
+  \qquad
+  \mathrm{score}_{\text{WordPiece}}(x, y) = \frac{\mathrm{freq}(xy)}{\mathrm{freq}(x)\cdot\mathrm{freq}(y)}.
+\]
+
+\bloco{Treinamento de LLMs}
+
+\textbf{LoRA} (matriz $\mathbf{W}_0 \in \mathbb{R}^{d \times k}$; adaptadores $\mathbf{B} \in \mathbb{R}^{d \times r}$ e $\mathbf{A} \in \mathbb{R}^{r \times k}$, com $r \ll \min(d, k)$): \ $\mathbf{h} = \mathbf{W}_0\,\mathbf{x} + \frac{\alpha}{r}\,\mathbf{B}\mathbf{A}\,\mathbf{x}$.
+
+\bloco{GANs}
+
+\textbf{Discriminador ótimo} ($P$ é a densidade dos dados reais e $P^{*}$ a das amostras geradas): \ $D^{*}(x) = \dfrac{P(x)}{P(x) + P^{*}(x)}$.
+
+\bloco{Normalizing Flows}
+
+\textbf{Affine coupling} (a \textit{coupling network} produz $(\mathbf{s}, \mathbf{t})$ a partir de $\mathbf{x}^{A}$; $\odot$ é o produto elemento a elemento):
+\begin{align*}
+  \text{\textit{forward}:}\quad
+  &\mathbf{z}^{A} = \mathbf{x}^{A}, \qquad
+  \mathbf{z}^{B} = \mathbf{x}^{B} \odot \exp(\mathbf{s}) + \mathbf{t},
+  \qquad \log\bigl|\det J\bigr| = \textstyle\sum_i s_i; \\[0.2em]
+  \text{inversa:}\quad
+  &\mathbf{x}^{A} = \mathbf{z}^{A}, \qquad
+  \mathbf{x}^{B} = \bigl(\mathbf{z}^{B} - \mathbf{t}\bigr) \odot \exp(-\mathbf{s}).
+\end{align*}
+
+\bloco{Modelos Difusores}
+
+\textbf{Classifier-free guidance} (a rede $\mathbf{g}_t$ estima o ruído; predição condicionada $\mathbf{g}_t[\mathbf{z}_t, c]$ e sem condição $\mathbf{g}_t[\mathbf{z}_t, \varnothing]$; peso $w \geq 0$):
+\[
+  \tilde{\mathbf{g}}_t[\mathbf{z}_t, c] = (1 + w)\, \mathbf{g}_t[\mathbf{z}_t, c] - w\, \mathbf{g}_t[\mathbf{z}_t, \varnothing].
+\]
+
+\bloco{CLIP}
+
+\textbf{Projeções normalizadas e matriz de similaridade} (\textit{batch} de $N$ pares; imagens nas linhas, textos nas colunas):
+\[
+  \mathbf{u}_i = \frac{\mathbf{W}_i\, \mathbf{h}_i^{\text{img}}}{\|\mathbf{W}_i\, \mathbf{h}_i^{\text{img}}\|},
+  \qquad
+  \mathbf{v}_j = \frac{\mathbf{W}_t\, \mathbf{h}_j^{\text{txt}}}{\|\mathbf{W}_t\, \mathbf{h}_j^{\text{txt}}\|},
+  \qquad
+  S_{ij} = \mathbf{u}_i^{\top}\mathbf{v}_j.
+\]
+\textbf{Perda simétrica:}
+\[
+  \mathcal{L}_{i\to t} = -\frac{1}{N}\sum_{i=1}^{N} \log\frac{\exp(S_{ii}/\tau)}{\sum_{j=1}^{N}\exp(S_{ij}/\tau)},
+  \quad
+  \mathcal{L}_{t\to i} = -\frac{1}{N}\sum_{j=1}^{N} \log\frac{\exp(S_{jj}/\tau)}{\sum_{i=1}^{N}\exp(S_{ij}/\tau)},
+  \quad
+  \mathcal{L}_{\text{CLIP}} = \tfrac{1}{2}\left(\mathcal{L}_{i\to t} + \mathcal{L}_{t\to i}\right).
+\]
+
+\end{document}

@@ -1,0 +1,551 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{XCharter}
+\usepackage[brazilian]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage[xcharter,bigdelims,vvarbb]{newtxmath}
+% newtxmath's operators font requests the fontspec family `XCharter(0)' in OT1;
+% without these substitutions math digits and operator names silently fall back
+% to Computer Modern (LaTeX Font Warning: Font shape `OT1/XCharter(0)/m/n' undefined).
+\DeclareFontFamily{OT1}{XCharter(0)}{}
+\DeclareFontShape{OT1}{XCharter(0)}{m}{n}{<->ssub * XCharter-TLF/m/n}{}
+\DeclareFontShape{OT1}{XCharter(0)}{m}{it}{<->ssub * XCharter-TLF/m/it}{}
+\DeclareFontShape{OT1}{XCharter(0)}{b}{n}{<->ssub * XCharter-TLF/b/n}{}
+\DeclareFontShape{OT1}{XCharter(0)}{bx}{n}{<->ssub * XCharter-TLF/b/n}{}
+\usepackage{enumerate}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+
+% ---- Nodos de grafo computacional usados na Questão 3 -------------------
+% Mesma convenção da aula: variáveis em círculo, operações em caixa.
+\tikzset{
+  cgvar/.style  ={circle, draw=black, minimum size=0.8cm, inner sep=1pt, font=\small},
+  cgopw/.style  ={rectangle, rounded corners=2pt, draw=black, fill=black!8,
+                  minimum height=0.8cm, minimum width=0.9cm, inner sep=4pt, font=\small},
+  cgedge/.style ={->, >=stealth, thick, gray!70},
+  cgval/.style  ={font=\footnotesize, text=black, inner sep=2pt},
+}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+\renewcommand{\arraystretch}{1.4}
+
+\newcommand{\thetav}{\boldsymbol{\theta}}
+
+% Cabeçalho de bloco temático do formulário
+\newcommand{\bloco}[1]{%
+  \par\vspace{0.3em}%
+  {\bfseries\large #1}\par%
+  \vspace{-0.4em}{\color{gray!60}\rule{\linewidth}{0.4pt}}\par%
+}
+
+\begin{document}
+
+%% =============================================================
+%%  Header
+%% =============================================================
+{\Large\bfseries Aprendizado Profundo} \hfill \textbf{Prova, Unidades 1, 2 e 3}\\
+Prof. Lucas S. Kupssinskü \hfill Data: \rule{3cm}{0.4pt}\\[0.4em]
+Nome: \rule{12cm}{0.4pt}
+
+\rule{\linewidth}{0.8pt}
+
+%% =============================================================
+%%  Response grid
+%% =============================================================
+\textbf{Quadro de respostas (questões objetivas):}\par\vspace{0.2em}
+\begin{center}
+{\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Questão} & \textbf{a} & \textbf{b} & \textbf{c} & \textbf{d} & \textbf{e} & \textbf{f} & \textbf{g} & \textbf{h} \\\hline
+1 & & & & & & & & \\\hline
+2 & & & & & & & & \\\hline
+3 & & & & & & & & \\\hline
+4 & & & & & & & & \\\hline
+5 & & & & & & & & \\\hline
+\end{tabular}
+\hspace{1.2em}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Questão} & \textbf{a} & \textbf{b} & \textbf{c} & \textbf{d} & \textbf{e} & \textbf{f} & \textbf{g} & \textbf{h} \\\hline
+6 & & & & & & & & \\\hline
+7 & & & & & & & & \\\hline
+8 & & & & & & & & \\\hline
+9 & & & & & & & & \\\hline
+10 & & & & & & & & \\\hline
+\end{tabular}}
+\end{center}
+
+\textit{O formulário está na última página da prova.}
+
+\rule{\linewidth}{0.4pt}
+
+%% =============================================================
+%%  Objective questions  (10 x 1,0 = 10,0 pts)
+%% =============================================================
+\section*{Questões Objetivas (10{,}0 pts)}
+\textit{Cada questão possui apenas uma alternativa correta. Marque a letra escolhida no quadro de respostas.}
+
+\begin{enumerate}[1)]
+\setlength{\itemsep}{1em}
+
+%% ---------- Q1 (U1): numerical, one epoch of the Perceptron learning algorithm ----------
+\item (1{,}0) Um Perceptron de Rosenblatt com duas entradas usa o truque do \textit{bias}: cada instância é escrita como $\mathbf{X}^{(i)} = (1;\ x_1;\ x_2)$ e a saída é $\hat{y} = \mathrm{sinal}\bigl(\mathbf{X}^{(i)}\thetav^{\top}\bigr)$, com $\mathrm{sinal}(z) = +1$ para $z \geq 0$ e $\mathrm{sinal}(z) = -1$ para $z < 0$. Os parâmetros iniciais são $\thetav = (0;\ 1;\ -1)$. O algoritmo de aprendizado do Perceptron visita as três instâncias abaixo uma única vez, na ordem da tabela, e aplica a regra de atualização sempre que a instância visitada está mal classificada pelos parâmetros daquele momento.
+
+\begin{center}
+{\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{|c|r|r|r|}
+\hline
+Instância & $x_1$ & $x_2$ & $y$ \\\hline
+1 & $2$ & $1$ & $+1$ \\\hline
+2 & $1$ & $3$ & $+1$ \\\hline
+3 & $-1$ & $2$ & $-1$ \\\hline
+\end{tabular}}
+\end{center}
+
+Qual é o valor de $\thetav$ ao final dessa passagem pelos dados?
+
+\begin{minipage}[t]{0.47\linewidth}
+\begin{enumerate}[a)]
+    \item $\thetav = (1;\ 2;\ 2)$
+    \item $\thetav = (1;\ 5;\ 1)$
+    \item $\thetav = (2;\ 1;\ 4)$
+    \item $\thetav = (-1;\ 0;\ -4)$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{4}
+    \item $\thetav = (0;\ 3;\ 0)$
+    \item $\thetav = (2;\ 4;\ 3)$
+    \item $\thetav = (0;\ 1;\ -1)$
+    \item $\thetav = (0;\ 5;\ 1)$
+\end{enumerate}
+\end{minipage}
+
+%% ---------- Q2 (U1): numerical backward pass, full gradient matrix of the first layer ----------
+\pagebreak
+\item (1{,}0) Considere o MLP abaixo, com duas unidades ReLU na camada oculta, saída linear e todos os vieses nulos. A pré-ativação de cada camada é $\mathbf{z}^{(l)} = \mathbf{a}^{(l-1)}{\mathbf{\Theta}^{(l)}}^{\top}$, com $\mathbf{a}^{(0)} = \mathbf{x}$, e $\theta^{(l)}_{ij}$ é o peso da camada $l$ que conecta a entrada $j$ à saída $i$. A instância é $\mathbf{x} = (1;\ 2)$, a saída esperada é $y = 4$, a função de custo é $J = \tfrac{1}{2}(y - \hat{y})^2$ e os parâmetros são
+\[
+\mathbf{\Theta}^{(1)} = \begin{bmatrix} 1 & -1 \\ 1 & 1 \end{bmatrix}, \qquad
+\mathbf{\Theta}^{(2)} = \begin{bmatrix} 3 & 2 \end{bmatrix} .
+\]
+
+\begin{center}
+\begin{tikzpicture}[>=stealth, every node/.style={font=\small}]
+    \node[circle, draw, minimum size=0.8cm] (x1) at (0, 1.05)  {$x_1$};
+    \node[circle, draw, minimum size=0.8cm] (x2) at (0, -1.05) {$x_2$};
+    \node[circle, draw, minimum size=0.8cm] (h1) at (4.2, 1.05)  {$a^{(1)}_1$};
+    \node[circle, draw, minimum size=0.8cm] (h2) at (4.2, -1.05) {$a^{(1)}_2$};
+    \node[circle, draw, minimum size=0.8cm] (y)  at (7.4, 0)    {$\hat{y}$};
+    \draw[->] (x1) -- node[above, font=\footnotesize]{$\theta^{(1)}_{11}$} (h1);
+    \draw[->] (x2) -- node[below, font=\footnotesize]{$\theta^{(1)}_{22}$} (h2);
+    \draw[->] (x1) -- node[below left=-0.1cm, pos=0.72, font=\footnotesize]{$\theta^{(1)}_{21}$} (h2);
+    \draw[->] (x2) -- node[above left=-0.1cm, pos=0.72, font=\footnotesize]{$\theta^{(1)}_{12}$} (h1);
+    \draw[->] (h1) -- node[above right=-0.08cm, font=\footnotesize]{$\theta^{(2)}_{11}$} (y);
+    \draw[->] (h2) -- node[below right=-0.08cm, font=\footnotesize]{$\theta^{(2)}_{12}$} (y);
+    \node[above=0.05cm of h1, font=\footnotesize] {ReLU};
+    \node[below=0.05cm of h2, font=\footnotesize] {ReLU};
+    \node[below=0.15cm of y, font=\footnotesize] {linear};
+\end{tikzpicture}
+\end{center}
+
+Qual é a matriz de gradientes $\dfrac{\partial J}{\partial \mathbf{\Theta}^{(1)}}$, com o mesmo formato de $\mathbf{\Theta}^{(1)}$?
+
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+    \item $\begin{bmatrix} 6 & 12 \\ 4 & 8 \end{bmatrix}$\par\vspace{0.6em}
+    \item $\begin{bmatrix} 0 & 4 \\ 0 & 8 \end{bmatrix}$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{2}
+    \item $\begin{bmatrix} 0 & 0 \\ 4 & 8 \end{bmatrix}$\par\vspace{0.6em}
+    \item $\begin{bmatrix} 0 & 0 \\ -4 & -8 \end{bmatrix}$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{4}
+    \item $\begin{bmatrix} 0 & 0 \\ 2 & 4 \end{bmatrix}$\par\vspace{0.6em}
+    \item $\begin{bmatrix} 0 & 0 \\ 6 & 12 \end{bmatrix}$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{6}
+    \item $\begin{bmatrix} 0 & 0 \\ 0 & 12 \end{bmatrix}$\par\vspace{0.6em}
+    \item $\begin{bmatrix} 6 & 12 \\ 0 & 0 \end{bmatrix}$
+\end{enumerate}
+\end{minipage}
+
+%% ---------- Q3 (U1): OBJ-J computational graph with a reused variable and a max node ----------
+\item (1{,}0) O grafo computacional abaixo calcula $f = (a \times b) \times \max(a, c)$. A variável $a$ alimenta dois nodos. Os valores do \textit{forward pass} estão anotados acima de cada aresta.
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.5cm and 1.6cm]
+    \node[cgvar] (b) {$b$};
+    \node[cgvar, below=of b] (a) {$a$};
+    \node[cgvar, below=of a] (c) {$c$};
+    \node[cgopw, right=2.2cm of b, yshift=-0.65cm] (m1) {$\times$};
+    \node[cgopw, right=2.2cm of a, yshift=-0.65cm] (mx) {$\max$};
+    \node[cgopw, right=2.0cm of m1, yshift=-0.65cm] (m2) {$\times$};
+    \node[right=1.5cm of m2] (f) {$f$};
+    \draw[cgedge] (b) -- node[cgval, above]{$3$} (m1);
+    \draw[cgedge] (a) -- node[cgval, above]{$2$} (m1);
+    \draw[cgedge] (a) -- node[cgval, above]{$2$} (mx);
+    \draw[cgedge] (c) -- node[cgval, above]{$1$} (mx);
+    \draw[cgedge] (m1) -- node[cgval, above]{$6$} (m2);
+    \draw[cgedge] (mx) -- node[cgval, above]{$2$} (m2);
+    \draw[cgedge] (m2) -- node[cgval, above]{$12$} (f);
+\end{tikzpicture}
+\end{center}
+
+Executando o \textit{backward pass} a partir de $\partial f / \partial f = 1$, quais são os gradientes $\left(\dfrac{\partial f}{\partial a};\ \dfrac{\partial f}{\partial b};\ \dfrac{\partial f}{\partial c}\right)$?
+
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+    \item $(6;\ 4;\ 0)$
+    \item $(12;\ 4;\ 6)$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{2}
+    \item $(2;\ 1;\ 0)$
+    \item $(36;\ 4;\ 0)$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{4}
+    \item $(14;\ 18;\ 0)$
+    \item $(12;\ 6;\ 0)$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{6}
+    \item $(12;\ 4;\ 0)$
+    \item $(6;\ 4;\ 6)$
+\end{enumerate}
+\end{minipage}
+
+%% ---------- Q4 (U1): numerical, two AdaGrad iterations on a scalar parameter ----------
+\item (1{,}0) Um único parâmetro $\theta$ é treinado com AdaGrad, com $\eta = 0.5$, acumulador inicial $G_0 = 0$ e $\epsilon \approx 0$. O valor inicial é $\theta_0 = 2$ e os gradientes observados nas duas primeiras iterações são
+\[
+\nabla_{\theta}\mathcal{L}(\theta_0) = 3, \qquad
+\nabla_{\theta}\mathcal{L}(\theta_1) = 4.
+\]
+Qual é o valor de $\theta_2$?
+
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+    \item $1.0$
+    \item $1.1$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{2}
+    \item $-1.5$
+    \item $0.1$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{4}
+    \item $1.6$
+    \item $2.9$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{6}
+    \item $1.42$
+    \item $1.5$
+\end{enumerate}
+\end{minipage}
+
+%% ---------- Q5 (U1): OBJ-E fill-in-the-blanks, multilabel output layer and loss ----------
+\item (1{,}0) Assinale a alternativa que preenche corretamente as lacunas do parágrafo abaixo.
+
+\begin{quote}
+Um sistema de triagem recebe uma radiografia de tórax e deve indicar quais de $K = 5$ achados estão presentes. Uma mesma radiografia pode apresentar vários achados ou nenhum. A camada de saída tem cinco unidades com ativação \underline{\hspace{0.6cm}(1)\hspace{0.6cm}}. Pela receita de máxima verossimilhança, a função de custo é obtida assumindo, para os rótulos de cada instância, \underline{\hspace{0.6cm}(2)\hspace{0.6cm}}. Com essa combinação, o gradiente do custo em relação ao \textit{logit} $z_k$ da unidade $k$ é \underline{\hspace{0.6cm}(3)\hspace{0.6cm}}.
+\end{quote}
+
+\begin{enumerate}[a)]
+    \item (1) \textit{softmax}; \ (2) uma distribuição categórica de cinco classes; \ (3) $\hat{y}_k - y_k$
+    \item (1) \textit{softmax}; \ (2) uma distribuição categórica de cinco classes; \ (3) $(\hat{y}_k - y_k)\,\hat{y}_k(1 - \hat{y}_k)$
+    \item (1) \textit{softmax}; \ (2) cinco distribuições de Bernoulli independentes; \ (3) $\hat{y}_k - y_k$
+    \item (1) sigmoide; \ (2) cinco distribuições de Bernoulli independentes; \ (3) $\hat{y}_k - y_k$
+    \item (1) sigmoide; \ (2) cinco distribuições de Bernoulli independentes; \ (3) $(\hat{y}_k - y_k)\,\hat{y}_k(1 - \hat{y}_k)$
+    \item (1) sigmoide; \ (2) uma distribuição categórica de cinco classes; \ (3) $\hat{y}_k - y_k$
+    \item (1) sigmoide; \ (2) uma distribuição categórica de cinco classes; \ (3) $(\hat{y}_k - y_k)\,\hat{y}_k(1 - \hat{y}_k)$
+    \item (1) \textit{softmax}; \ (2) cinco distribuições de Bernoulli independentes; \ (3) $(\hat{y}_k - y_k)\,\hat{y}_k(1 - \hat{y}_k)$
+\end{enumerate}
+
+%% ---------- Q6 (U1): OBJ-C scenario diagnostic, dying ReLU and the matching intervention ----------
+\item (1{,}0) Você treina um MLP com cinco camadas ocultas de ReLU. Depois de aumentar a taxa de aprendizado, a \textit{loss} de treino deixa de cair. Ao inspecionar a rede, você observa que cerca de $60\%$ das unidades ocultas produzem saída $0$ para todas as instâncias do conjunto de treino e que os pesos de entrada dessas unidades não mudam mais de uma iteração para a outra. Qual alternativa traz o diagnóstico correto dessas unidades acompanhado de uma intervenção que permite que elas voltem a aprender?
+
+\begin{enumerate}[a)]
+    \item Saturaram no lado positivo da ReLU, onde a derivada é nula; trocar a ativação por Leaky ReLU.
+    \item Saturaram no lado positivo da ReLU, onde a derivada é nula; trocar o otimizador por AdaGrad.
+    \item Têm pré-ativação negativa em todas as instâncias; aumentar a taxa de aprendizado.
+    \item Têm pesos idênticos e recebem o mesmo gradiente; aumentar a taxa de aprendizado.
+    \item Recebem gradientes que explodem a cada iteração; trocar a ativação por tangente hiperbólica.
+    \item Têm pré-ativação negativa em todas as instâncias; trocar a ativação por Leaky ReLU.
+    \item Recebem gradientes que explodem a cada iteração; trocar o otimizador por AdaGrad.
+    \item Têm pesos idênticos e recebem o mesmo gradiente; trocar a ativação por tangente hiperbólica.
+\end{enumerate}
+
+%% ---------- Q7 (U2): numerical, output shape and parameter count of two convolutions ----------
+\item (1{,}0) Uma CNN recebe imagens RGB de $32 \times 32 \times 3$ e aplica, em sequência, as camadas abaixo. Todas as convoluções possuem \textit{bias}.
+\begin{enumerate}[1.]
+\setlength{\itemsep}{0pt}
+    \item Convolução com $8$ filtros $5 \times 5$, \textit{stride} $1$, sem \textit{padding}, seguida de ReLU.
+    \item \textit{Max pooling} $2 \times 2$ com \textit{stride} $2$.
+    \item Convolução com $16$ filtros $3 \times 3$, \textit{stride} $2$, \textit{padding} $1$, seguida de ReLU.
+\end{enumerate}
+Quais são, respectivamente, a dimensão (altura $\times$ largura $\times$ canais) da saída da segunda convolução e o total de parâmetros treináveis das duas convoluções?
+
+\begin{minipage}[t]{0.47\linewidth}
+\begin{enumerate}[a)]
+    \item $7 \times 7 \times 16$ e $1\,752$
+    \item $6 \times 6 \times 16$ e $1\,776$
+    \item $8 \times 8 \times 16$ e $1\,056$
+    \item $14 \times 14 \times 16$ e $1\,752$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{4}
+    \item $6 \times 6 \times 16$ e $1\,056$
+    \item $7 \times 7 \times 16$ e $1\,056$
+    \item $8 \times 8 \times 16$ e $1\,776$
+    \item $7 \times 7 \times 16$ e $1\,776$
+\end{enumerate}
+\end{minipage}
+
+%% ---------- Q8 (U2): OBJ-D architectural-purpose recall, 1x1 convolutions in the bottleneck block ----------
+\item (1{,}0) Em um bloco residual com gargalo de uma ResNet, o ramo processado aplica, em sequência, uma convolução $1 \times 1$ que leva $256$ canais a $64$, uma convolução $3 \times 3$ que mantém os $64$ canais e outra convolução $1 \times 1$ que leva os $64$ canais a $256$. O resultado é somado à entrada do bloco, que tem $256$ canais. Qual o papel das duas convoluções $1 \times 1$?
+\begin{enumerate}[a)]
+    \item A primeira reduz o número de canais para baratear a $3 \times 3$, e a segunda restaura os $256$ canais exigidos pela soma com a entrada.
+    \item A primeira reduz a resolução espacial para baratear a $3 \times 3$, e a segunda recupera a resolução exigida pela soma com a entrada.
+    \item A primeira amplia o campo receptivo visto pela $3 \times 3$, e a segunda desfaz essa ampliação antes da soma com a entrada do bloco.
+    \item A primeira normaliza a variância das ativações antes da $3 \times 3$, e a segunda desfaz a normalização para a soma preservar a escala.
+    \item A primeira reduz o número de canais para baratear a $3 \times 3$, e a segunda mistura posições vizinhas para compensar a resolução perdida.
+    \item A primeira introduz a não linearidade que falta à $3 \times 3$, e a segunda restaura os $256$ canais exigidos pela soma com a entrada.
+    \item A primeira reduz o número de canais para regularizar o bloco, e a segunda concatena esses canais à entrada, como ocorre na U-Net.
+    \item A primeira aplica um filtro diferente a cada posição espacial, e a segunda compartilha esses filtros entre os $256$ canais da entrada.
+\end{enumerate}
+
+%% ---------- Q9 (U3): numerical, gradient factor through two time steps of a scalar vanilla RNN ----------
+\item (1{,}0) Uma RNN \textit{vanilla} escalar atualiza o estado interno com $z_t = x_t\,\theta_{ih} + h_{t-1}\,\theta_{hh} + b_h$ e $h_t = \tanh(z_t)$, com $\theta_{hh} = 2$. Em um \textit{forward pass} de dois passos de tempo, os estados obtidos foram $h_1 = 0.6$ e $h_2 = 0.5$. Qual é o valor de $\dfrac{\partial h_2}{\partial h_0}$, o fator pelo qual o gradiente é multiplicado ao ser retropropagado do passo $2$ até o estado inicial?
+
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+    \item $0.36$
+    \item $0.48$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{2}
+    \item $0.80$
+    \item $0.96$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{4}
+    \item $1.50$
+    \item $1.92$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{6}
+    \item $2.78$
+    \item $4.00$
+\end{enumerate}
+\end{minipage}
+
+%% ---------- Q10 (U3): numerical, top-K vs top-P renormalization ----------
+\item (1{,}0) Um modelo de linguagem com vocabulário de sete \textit{tokens} produz a distribuição abaixo para o próximo \textit{token} depois do contexto \texttt{o gato subiu no}.
+
+\begin{center}
+{\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+\textit{Token} & \texttt{telhado} & \texttt{muro} & \texttt{sofá} & \texttt{carro} & \texttt{colo} & \texttt{barco} & \texttt{céu} \\\hline
+Probabilidade & $0.48$ & $0.24$ & $0.08$ & $0.07$ & $0.06$ & $0.05$ & $0.02$ \\\hline
+\end{tabular}}
+\end{center}
+
+O \textit{Top-K sampling} amostra apenas dos $K$ \textit{tokens} mais prováveis, e o \textit{Top-P sampling} amostra apenas do menor conjunto de \textit{tokens} mais prováveis cuja probabilidade acumulada é pelo menos $p$. Nos dois casos, as probabilidades dos \textit{tokens} mantidos são renormalizadas para somar $1$. Qual é a probabilidade de amostrar \texttt{muro} com \textit{Top-K} ($K = 3$) e com \textit{Top-P} ($p = 0.7$), respectivamente?
+
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+    \item $0.24$ e $0.24$
+    \item $0.30$ e $\tfrac{1}{3}$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{2}
+    \item $0.30$ e $0.24$
+    \item $0.24$ e $\tfrac{1}{3}$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{4}
+    \item $\tfrac{1}{3}$ e $0.30$
+    \item $0.30$ e $0.30$
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\linewidth}
+\begin{enumerate}[a)]
+\setcounter{enumii}{6}
+    \item $\tfrac{1}{3}$ e $\tfrac{1}{2}$
+    \item $0.30$ e $\tfrac{1}{2}$
+\end{enumerate}
+\end{minipage}
+
+\end{enumerate}
+
+%% =============================================================
+%%  Formulário (última página)
+%%  Versão compacta: apenas as expressões usadas nas questões desta prova.
+%% =============================================================
+\newgeometry{top=1.5cm,bottom=1.5cm,left=1.8cm,right=1.8cm}
+\renewcommand{\bloco}[1]{\par\vspace{0.4em}{\bfseries\normalsize #1}\par\vspace{-0.6em}{\color{gray!60}\rule{\linewidth}{0.4pt}}\par}
+\footnotesize
+\setlength{\parskip}{0.3em}
+\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{4pt}
+{\Large\bfseries Aprendizado Profundo} \hfill \textbf{Formulário, Unidades 1 a 3}\\
+Prof. Lucas S. Kupssinskü
+
+\rule{\linewidth}{0.8pt}
+
+\textit{Notação: $\odot$ é o produto elemento a elemento; $\sigma(\cdot)$ é a função sigmoide; $\varphi(\cdot)$ é uma função de ativação genérica; $\eta$ é a taxa de aprendizado; $\nabla_{\thetav}\mathcal{L}$ é o gradiente da função de custo em relação aos parâmetros.}
+
+\bloco{Funções de Ativação e Derivadas}
+
+\[
+  \sigma(a) = \frac{1}{1 + e^{-a}}, \qquad
+  \sigma'(a) = \sigma(a)\bigl(1 - \sigma(a)\bigr), \qquad
+  \tanh(a) = \frac{e^{a} - e^{-a}}{e^{a} + e^{-a}}, \qquad
+  \tanh'(a) = 1 - \tanh^{2}(a).
+\]
+\[
+  \mathrm{ReLU}(a) = \max(0, a), \qquad
+  \mathrm{ReLU}'(a) =
+  \begin{cases}
+    1, & a > 0,\\
+    0, & a < 0,
+  \end{cases}
+  \qquad
+  \mathrm{softmax}(\mathbf{z})_i = \frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}.
+\]
+
+\bloco{Perceptron e MLP}
+
+\textbf{Perceptron de Rosenblatt} (saída binária em $\{-1, +1\}$; primeira componente de $\mathbf{X}$ igual a $1$, truque do \textit{bias}):
+\[
+  \hat{y} = \varphi\bigl(\mathbf{X}\,\thetav^{\top}\bigr),
+  \qquad
+  \varphi(z) = \mathrm{sinal}(z) =
+  \begin{cases}
+    +1, & z \geq 0,\\
+    -1, & z < 0.
+  \end{cases}
+\]
+
+\textbf{Algoritmo de aprendizado do Perceptron} (atualização para uma instância mal classificada $\mathbf{X}^{(i)}$):
+\[
+  \thetav \leftarrow \thetav + y^{(i)}\,\mathbf{X}^{(i)}.
+\]
+
+\textbf{Camada densa} (pré-ativação e ativação; $\mathbf{a}^{(0)} = \mathbf{x}$):
+\[
+  \mathbf{z}^{(l)} = \mathbf{a}^{(l-1)}\,{\mathbf{\Theta}^{(l)}}^{\top} + \mathbf{b}^{(l)}, \qquad \mathbf{a}^{(l)} = \varphi\bigl(\mathbf{z}^{(l)}\bigr).
+\]
+
+\bloco{Funções de Custo}
+
+\textbf{Entropia cruzada binária} (por instância, com rótulo $y \in \{0, 1\}$):
+\[
+  J = -\bigl[\, y \ln \hat{y} + (1 - y) \ln(1 - \hat{y}) \,\bigr].
+\]
+
+\textbf{Entropia cruzada categórica} (por instância, $K$ classes, saída \textit{softmax}; $y$ é o índice da classe correta):
+\[
+  J = -\ln\,\mathrm{softmax}(\mathbf{z})_{y}.
+\]
+
+\bloco{Backpropagation}
+
+\textbf{Delta da camada} (definição, erro na camada de saída $L$ e propagação do erro; $\mathbf{a}^{\prime(l)} = \varphi'(\mathbf{z}^{(l)})$):
+\[
+  \boldsymbol{\delta}^{(l)} = \frac{\partial J}{\partial \mathbf{z}^{(l)}},
+  \qquad
+  \boldsymbol{\delta}^{(L)} = \frac{\partial J}{\partial \mathbf{a}^{(L)}} \odot \frac{\partial \mathbf{a}^{(L)}}{\partial \mathbf{z}^{(L)}},
+  \qquad
+  \boldsymbol{\delta}^{(l)} = \bigl(\boldsymbol{\delta}^{(l+1)}\,\mathbf{\Theta}^{(l+1)}\bigr) \odot \mathbf{a}^{\prime(l)}.
+\]
+
+\textbf{Gradiente dos parâmetros} (delta da camada vezes a ativação da camada anterior):
+\[
+  \frac{\partial J}{\partial\mathbf{\Theta}^{(l)}} = {\boldsymbol{\delta}^{(l)}}^{\top} \mathbf{a}^{(l-1)}.
+\]
+
+\bloco{Descida de Gradiente e AdaGrad}
+
+\textbf{Descida de gradiente:}
+\[
+  \thetav_{t+1} = \thetav_{t} - \eta\,\nabla_{\thetav}\mathcal{L}(\thetav_{t}).
+\]
+
+\textbf{AdaGrad} (operações elemento a elemento):
+\[
+  \mathbf{G}_{t+1} = \mathbf{G}_{t} + \bigl(\nabla_{\thetav}\mathcal{L}(\thetav_{t})\bigr)^{2},
+  \qquad
+  \thetav_{t+1} = \thetav_{t} - \frac{\eta}{\sqrt{\mathbf{G}_{t+1}} + \epsilon}\,\nabla_{\thetav}\mathcal{L}(\thetav_{t}).
+\]
+
+\bloco{Camadas Convolucionais}
+
+\textbf{Dimensão espacial de saída} (entrada $W \times W$, \textit{kernel} $K$, \textit{stride} $S$, \textit{padding} $P$; vale também para \textit{pooling}):
+\[
+  O = \left\lfloor \frac{W - K + 2P}{S} \right\rfloor + 1.
+\]
+
+\textbf{Conexão residual} (bloco com atalho de identidade):
+\[
+  y = F(x) + x.
+\]
+
+\bloco{Redes Recorrentes}
+
+\textbf{RNN \textit{vanilla}} (um passo de tempo) \textbf{e gradiente retropropagado no tempo} (caso escalar):
+\[
+  \mathbf{z}_t = \mathbf{x}_t\,\mathbf{\Theta}_{ih}^{\top} + \mathbf{h}_{t-1}\,\mathbf{\Theta}_{hh}^{\top} + \mathbf{b}_h,
+  \qquad
+  \mathbf{h}_t = \tanh(\mathbf{z}_t),
+  \qquad
+  \frac{\partial h_t}{\partial h_{t-1}} = \theta_{hh}\,\bigl(1 - \tanh^{2}(z_t)\bigr).
+\]
+
+\end{document}

@@ -1,0 +1,374 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{XCharter}
+\usepackage[brazilian]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage[xcharter,bigdelims,vvarbb]{newtxmath}
+% newtxmath's operators font requests the fontspec family `XCharter(0)' in OT1;
+% without these substitutions math digits and operator names silently fall back
+% to Computer Modern (LaTeX Font Warning: Font shape `OT1/XCharter(0)/m/n' undefined).
+\DeclareFontFamily{OT1}{XCharter(0)}{}
+\DeclareFontShape{OT1}{XCharter(0)}{m}{n}{<->ssub * XCharter-TLF/m/n}{}
+\DeclareFontShape{OT1}{XCharter(0)}{m}{it}{<->ssub * XCharter-TLF/m/it}{}
+\DeclareFontShape{OT1}{XCharter(0)}{b}{n}{<->ssub * XCharter-TLF/b/n}{}
+\DeclareFontShape{OT1}{XCharter(0)}{bx}{n}{<->ssub * XCharter-TLF/b/n}{}
+\usepackage{enumerate}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+\renewcommand{\arraystretch}{1.4}
+
+\newcommand{\thetav}{\boldsymbol{\theta}}
+\newcommand{\Nc}{\mathcal{N}}
+
+% Cabeçalho de bloco temático do formulário
+\newcommand{\bloco}[1]{%
+  \par\vspace{0.3em}%
+  {\bfseries\large #1}\par%
+  \vspace{-0.4em}{\color{gray!60}\rule{\linewidth}{0.4pt}}\par%
+}
+
+\begin{document}
+
+%% =============================================================
+%%  Header
+%% =============================================================
+{\Large\bfseries Aprendizado Profundo} \hfill \textbf{Prova, Unidades 4, 5 e 6}\\
+Prof. Lucas S. Kupssinskü \hfill Data: \rule{3cm}{0.4pt}\\[0.4em]
+Nome: \rule{12cm}{0.4pt}
+
+\rule{\linewidth}{0.8pt}
+
+%% =============================================================
+%%  Response grid
+%% =============================================================
+\textbf{Quadro de respostas (questões objetivas):}\par\vspace{0.3em}
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Questão} & \textbf{a} & \textbf{b} & \textbf{c} & \textbf{d} & \textbf{e} & \textbf{f} & \textbf{g} & \textbf{h} \\\hline
+1  & & & & & & & & \\\hline
+2  & & & & & & & & \\\hline
+3  & & & & & & & & \\\hline
+4  & & & & & & & & \\\hline
+5  & & & & & & & & \\\hline
+6  & & & & & & & & \\\hline
+7  & & & & & & & & \\\hline
+8  & & & & & & & & \\\hline
+9  & & & & & & & & \\\hline
+10 & & & & & & & & \\\hline
+\end{tabular}
+\end{center}
+
+\textit{O formulário está na última página da prova.}
+
+\rule{\linewidth}{0.4pt}
+
+%% =============================================================
+%%  Objective questions  (10 x 1,0 = 10,0 pts)
+%% =============================================================
+\section*{Questões Objetivas (10{,}0 pts)}
+\textit{Cada questão possui apenas uma alternativa correta. Marque a letra escolhida no quadro de respostas.}
+
+\begin{enumerate}[1)]
+
+%% ---------- Q1 (U4): OBJ-D architectural purpose (scaling by sqrt(d)) ----------
+\item (1{,}0) Uma equipe treina um \textit{transformer} com \textit{scaled dot product attention} e $d = 64$. Ao aumentar a dimensão para $d = 1\,024$, alguém remove a divisão por $\sqrt{d}$ do cálculo dos \textit{scores}. No início do treino, com as componentes de \textit{queries} e \textit{keys} aproximadamente i.i.d.\ $\mathcal{N}(0, 1)$, quase todos os pesos de atenção ficam próximos de 0 ou de 1 e as projeções de \textit{query} e \textit{key} praticamente não são atualizadas. Qual é a explicação?
+
+\begin{enumerate}[a)]
+    \item A média do produto escalar cresce linearmente com $d$, o que desloca todos os \textit{scores} pelo mesmo valor e faz a \textit{softmax} concentrar o peso em um único \textit{token}.
+    \item Sem a divisão, os vetores deixam de ter norma unitária, o \textit{score} deixa de ser um cosseno e a \textit{softmax} passa a receber valores fora do intervalo $[-1, 1]$.
+    \item A variância do produto escalar cresce linearmente com $d$, os \textit{scores} chegam a dezenas em módulo, a \textit{softmax} satura e o gradiente que a atravessa fica próximo de zero.
+    \item A variância do produto escalar decai com $1/d$, os \textit{scores} ficam quase idênticos entre si e a \textit{softmax} devolve uma distribuição uniforme, que não propaga gradiente.
+    \item A divisão por $\sqrt{d}$ funciona como taxa de aprendizado das projeções; sem ela, o passo efetivo fica 32 vezes menor e as duas matrizes deixam de ser atualizadas.
+    \item Sem a divisão, a soma dos pesos de atenção de cada \textit{query} deixa de ser 1, e o contexto passa a ser dominado pelo \textit{value} de maior norma na sequência.
+    \item O número de parâmetros das projeções cresce com $d^2$, o modelo memoriza o conjunto de treino já nas primeiras iterações e a atenção colapsa em um único \textit{token}.
+    \item A divisão por $\sqrt{d}$ compensa a soma do \textit{positional encoding}; sem ela, a posição domina o conteúdo e cada \textit{token} passa a atender apenas a si mesmo.
+\end{enumerate}
+
+%% ---------- Q2 (U4): OBJ-A numerical (first merge, BPE vs WordPiece) ----------
+\item (1{,}0) Um corpus pré-tokenizado, com marcador de fim de palavra \texttt{\_}, contém três palavras: \texttt{sol\_} ($\times 6$), \texttt{sal\_} ($\times 4$) e \texttt{luz\_} ($\times 2$). O vocabulário inicial é formado pelos caracteres individuais. Qual par de símbolos adjacentes cada algoritmo mescla \textbf{primeiro}?
+
+\begin{enumerate}[a)]
+    \item BPE: \texttt{(s, o)}; \quad WordPiece: \texttt{(s, o)}
+    \item BPE: \texttt{(l, \_)}; \quad WordPiece: \texttt{(l, \_)}
+    \item BPE: \texttt{(u, z)}; \quad WordPiece: \texttt{(l, \_)}
+    \item BPE: \texttt{(s, o)}; \quad WordPiece: \texttt{(u, z)}
+    \item BPE: \texttt{(l, \_)}; \quad WordPiece: \texttt{(s, o)}
+    \item BPE: \texttt{(l, \_)}; \quad WordPiece: \texttt{(u, z)}
+    \item BPE: \texttt{(u, z)}; \quad WordPiece: \texttt{(u, z)}
+    \item BPE: \texttt{(l, \_)}; \quad WordPiece: \texttt{(z, \_)}
+\end{enumerate}
+
+%% ---------- Q3 (U4): OBJ-J plot + numerical (top-p sampling) ----------
+\item (1{,}0) O gráfico mostra a distribuição do próximo \textit{token} produzida por um modelo \textit{decoder-only} com temperatura $T = 1$, em um vocabulário de seis \textit{tokens}.
+
+\begin{center}
+\begin{tikzpicture}[x=1.3cm, y=7cm, every node/.style={font=\small}]
+  \draw[->, gray] (0.3,0) -- (6.9,0) node[right, black] {\textit{token}};
+  \draw[->, gray] (0.3,0) -- (0.3,0.5) node[above, black] {probabilidade};
+  \foreach \i/\p in {1/0.40, 2/0.25, 3/0.15, 4/0.10, 5/0.06, 6/0.04} {
+    \draw[fill=gray!35] (\i-0.3,0) rectangle (\i+0.3,\p);
+    \node[above] at (\i,\p) {$\p$};
+    \node[below] at (\i,0) {$v_{\i}$};
+  }
+\end{tikzpicture}
+\end{center}
+
+A geração usa amostragem top-$p$ com $p = 0.85$, e as probabilidades dos \textit{tokens} mantidos são renormalizadas para somar 1. Quantos \textit{tokens} ficam no conjunto de amostragem, e com que probabilidade $v_1$ é amostrado?
+
+\begin{enumerate}[a)]
+    \item 3 \textit{tokens}; $v_1$ com probabilidade $0.500$.
+    \item 4 \textit{tokens}; $v_1$ com probabilidade $0.444$.
+    \item 4 \textit{tokens}; $v_1$ com probabilidade $0.400$.
+    \item 3 \textit{tokens}; $v_1$ com probabilidade $0.400$.
+    \item 5 \textit{tokens}; $v_1$ com probabilidade $0.417$.
+    \item 6 \textit{tokens}; $v_1$ com probabilidade $0.400$.
+    \item 4 \textit{tokens}; $v_1$ com probabilidade $0.471$.
+    \item 2 \textit{tokens}; $v_1$ com probabilidade $0.615$.
+\end{enumerate}
+
+\pagebreak
+%% ---------- Q4 (U4): OBJ-A numerical (RoPE, relative offset) ----------
+\item (1{,}0) Uma cabeça de atenção usa RoPE com $d = 2$ (um único bloco de rotação) e $\theta = \pi/2$ rad. Em duas partes diferentes da sequência aparecem a mesma \textit{query} $\mathbf{q} = [\,1,\; 2\,]$ e a mesma \textit{key} $\mathbf{k} = [\,2,\; 1\,]$. Quais são, respectivamente, $\text{score}(i{=}1,\, j{=}2)$ e $\text{score}(i{=}4,\, j{=}5)$, com $\text{score}(i,j) = \tilde{\mathbf{q}}_i^\top \tilde{\mathbf{k}}_j$?
+
+\begin{enumerate}[a)]
+    \item $4$ e $4$
+    \item $-3$ e $3$
+    \item $-4$ e $3$
+    \item $3$ e $3$
+    \item $-4$ e $-4$
+    \item $-3$ e $4$
+    \item $3$ e $4$
+    \item $-3$ e $-3$
+\end{enumerate}
+
+%% ---------- Q5 (U4): OBJ-H column matching (BERT fine-tuning heads) ----------
+\item (1{,}0) Associe cada tarefa (coluna da esquerda) à configuração de \textit{fine-tuning} do BERT que a resolve (coluna da direita). Uma das configurações da direita não corresponde a nenhuma tarefa.
+
+\begin{center}
+\begin{tabular}{p{0.40\linewidth} p{0.54\linewidth}}
+\textbf{1.} Decidir se um e-mail é \textit{spam} & \textbf{(i)} entrada \texttt{[CLS] A [SEP] B [SEP]}; uma cabeça linear classifica $\mathbf{h}_{\texttt{[CLS]}}$. \\
+\textbf{2.} Decidir se a resposta de um aluno contradiz o gabarito & \textbf{(ii)} duas projeções produzem \textit{logits} $a_i$ e $b_i$ em cada posição, com uma \textit{softmax} sobre as posições para cada projeção. \\
+\textbf{3.} Marcar os nomes de medicamentos em um prontuário & \textbf{(iii)} entrada \texttt{[CLS] A [SEP]}; uma cabeça linear classifica $\mathbf{h}_{\texttt{[CLS]}}$. \\
+\textbf{4.} Localizar, em um contrato, o trecho que responde a uma pergunta & \textbf{(iv)} a mesma cabeça linear é aplicada a cada $\mathbf{h}_i$ e prevê uma classe por \textit{token}. \\
+ & \textbf{(v)} uma LM \textit{head} sobre a última posição, com máscara causal, gera a saída \textit{token} a \textit{token}. \\
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[a)]
+    \item 1-(iii); \quad 2-(i); \quad 3-(ii); \quad 4-(iv)
+    \item 1-(i); \quad 2-(iii); \quad 3-(iv); \quad 4-(ii)
+    \item 1-(iii); \quad 2-(i); \quad 3-(iv); \quad 4-(v)
+    \item 1-(iii); \quad 2-(iv); \quad 3-(i); \quad 4-(ii)
+    \item 1-(iii); \quad 2-(ii); \quad 3-(iv); \quad 4-(i)
+    \item 1-(v); \quad 2-(i); \quad 3-(iv); \quad 4-(ii)
+    \item 1-(iii); \quad 2-(i); \quad 3-(iv); \quad 4-(ii)
+    \item 1-(iv); \quad 2-(i); \quad 3-(iii); \quad 4-(ii)
+\end{enumerate}
+
+\pagebreak
+%% ---------- Q6 (U4): OBJ-B I/II/III analysis (LoRA) ----------
+\item (1{,}0) Sobre as asserções abaixo a respeito do LoRA, em que uma matriz congelada $\mathbf{W}_0 \in \mathbb{R}^{d \times k}$ recebe a correção $\mathbf{h} = \mathbf{W}_0 \mathbf{x} + \tfrac{\alpha}{r}\, \mathbf{B} \mathbf{A} \mathbf{x}$:
+
+\textbf{I.} Com $\mathbf{B}$ inicializada com zeros e $\mathbf{A}$ com valores gaussianos, a saída $\mathbf{h}$ da camada adaptada coincide com a do modelo base antes do primeiro passo de gradiente.
+
+\textbf{II.} Para $\mathbf{W}_0 \in \mathbb{R}^{1024 \times 1024}$ e $r = 8$, o LoRA treina $16\,384$ parâmetros nessa matriz, cerca de $1.6\%$ dos $1\,048\,576$ parâmetros do \textit{fine-tuning} completo.
+
+\textbf{III.} Com um fator de escala $\alpha$ suficientemente grande, a correção $\tfrac{\alpha}{r}\, \mathbf{B} \mathbf{A}$ pode atingir \textit{rank} $\min(d, k)$, igualando a expressividade do \textit{fine-tuning} completo.
+
+\begin{enumerate}[a)]
+    \item Apenas I está correta.
+    \item Apenas II está correta.
+    \item Apenas III está correta.
+    \item Apenas I e II estão corretas.
+    \item Apenas I e III estão corretas.
+    \item Apenas II e III estão corretas.
+    \item Todas estão corretas.
+    \item Nenhuma está correta.
+\end{enumerate}
+
+%% ---------- Q7 (U5): OBJ-A numerical (optimal discriminator and its logit) ----------
+\item (1{,}0) Para analisar uma GAN, cada imagem é reduzida à sua categoria $x \in \{a, b, c\}$. As proporções das categorias nos dados reais e nas imagens geradas são
+\[
+P = (\,0.6,\; 0.3,\; 0.1\,), \qquad P^{*} = (\,0.2,\; 0.3,\; 0.5\,).
+\]
+A saída do discriminador é $\sigma\!\left[f[x, \boldsymbol{\phi}]\right]$, a probabilidade atribuída ao rótulo \textit{real}. Para o discriminador ótimo, quais são a probabilidade $D^{*}(a)$ e o \textit{logit} $f$ correspondente?
+
+\begin{enumerate}[a)]
+    \item $D^{*}(a) = 0.75$ e $f \approx 1.10$
+    \item $D^{*}(a) = 0.75$ e $f = 0.75$
+    \item $D^{*}(a) = 0.25$ e $f \approx -1.10$
+    \item $D^{*}(a) = 3.00$ e $f \approx 1.10$
+    \item $D^{*}(a) = 0.60$ e $f \approx 0.41$
+    \item $D^{*}(a) = 0.75$ e $f = 3.00$
+    \item $D^{*}(a) = 0.50$ e $f = 0.00$
+    \item $D^{*}(a) = 0.70$ e $f \approx 0.85$
+\end{enumerate}
+
+\pagebreak
+%% ---------- Q8 (U5): OBJ-C scenario diagnostic (non-bijective flow layer) ----------
+\item (1{,}0) Uma equipe quer treinar um \textit{normalizing flow} em imagens $28 \times 28$ ($784$ dimensões). Para obter um latente compacto, ela propõe a camada $f(\mathbf{x}) = \mathrm{ReLU}(\mathbf{W}\mathbf{x} + \mathbf{b})$, com $\mathbf{W} \in \mathbb{R}^{64 \times 784}$, e pretende maximizar a verossimilhança $\log p_x(\mathbf{x})$ pela fórmula de mudança de variáveis. Qual é o problema dessa proposta?
+
+\begin{enumerate}[a)]
+    \item A camada é inversível, mas o determinante de uma Jacobiana densa custa $\mathcal{O}(d^3)$, o que torna o treino inviável para entradas com $d = 784$.
+    \item A camada não tem um \textit{encoder} que aproxime a posterior $q(\mathbf{z} \mid \mathbf{x})$, e sem ele a verossimilhança só admite um limite inferior.
+    \item A ReLU não é diferenciável em zero, o que impede o \textit{backpropagation} através da camada e bloqueia a atualização de $\mathbf{W}$ e de $\mathbf{b}$.
+    \item A camada reduz a dimensão, mas um \textit{flow} exige $\dim(\mathbf{z}) > \dim(\mathbf{x})$ para que a base gaussiana cubra todo o espaço dos dados.
+    \item A camada não é uma bijeção: ela muda a dimensão e a ReLU colapsa os valores negativos, logo não há inversa nem determinante da Jacobiana.
+    \item A camada é determinística, e a máxima verossimilhança exige amostrar $\boldsymbol{\epsilon}$ e aplicar o \textit{reparametrization trick} a cada passo de treino.
+    \item A camada não tem um discriminador que compare $\mathbf{z}$ com amostras da base, e sem ele o gradiente de $\mathbf{W}$ desaparece no início do treino.
+    \item A camada usa uma matriz $\mathbf{W}$ sem restrição de Lipschitz, e a mudança de variáveis só vale se os pesos forem recortados a um intervalo fixo.
+\end{enumerate}
+
+%% ---------- Q9 (U5): OBJ-G ordering (DDPM sampling) ----------
+\item (1{,}0) Considere os passos abaixo do algoritmo de \textbf{amostragem} de um modelo difusor (DDPM) já treinado, apresentados fora de ordem:
+
+\begin{enumerate}[(1)]
+    \item Somar ruído: $\mathbf{z}_{t-1} = \hat{\mathbf{z}}_{t-1} + \sigma_t\,\boldsymbol{\epsilon}$, com $\boldsymbol{\epsilon} \sim \mathcal{N}(0, \mathbf{I})$.
+    \item Calcular $\mathbf{x}$ a partir de $\mathbf{z}_1$ e da predição $g_1[\mathbf{z}_1, \thetav_1]$, sem somar ruído.
+    \item Sortear $\mathbf{z}_T \sim \mathcal{N}(0, \mathbf{I})$.
+    \item Calcular $\hat{\mathbf{z}}_{t-1}$ a partir de $\mathbf{z}_t$ e da predição da U-Net.
+    \item Passar $\mathbf{z}_t$ pela U-Net para obter a predição $g_t[\mathbf{z}_t, \thetav_t]$.
+\end{enumerate}
+
+Qual é a ordem correta? Os passos entre colchetes são repetidos para $t = T, \ldots, 2$.
+
+\begin{enumerate}[a)]
+    \item $3 \rightarrow [\,5 \rightarrow 1 \rightarrow 4\,] \rightarrow 2$
+    \item $3 \rightarrow [\,4 \rightarrow 5 \rightarrow 1\,] \rightarrow 2$
+    \item $2 \rightarrow [\,5 \rightarrow 4 \rightarrow 1\,] \rightarrow 3$
+    \item $3 \rightarrow [\,1 \rightarrow 5 \rightarrow 4\,] \rightarrow 2$
+    \item $[\,5 \rightarrow 4 \rightarrow 1\,] \rightarrow 3 \rightarrow 2$
+    \item $3 \rightarrow [\,5 \rightarrow 4\,] \rightarrow 1 \rightarrow 2$
+    \item $3 \rightarrow 2 \rightarrow [\,5 \rightarrow 4 \rightarrow 1\,]$
+    \item $3 \rightarrow [\,5 \rightarrow 4 \rightarrow 1\,] \rightarrow 2$
+\end{enumerate}
+
+\pagebreak
+%% ---------- Q10 (U6): OBJ-A numerical (symmetric CLIP loss) ----------
+\item (1{,}0) Durante o treino de um CLIP, um \textit{batch} com $N = 2$ pares (imagem, legenda) produz a matriz de similaridades abaixo, já dividida pela temperatura. As linhas correspondem às imagens e as colunas, aos textos.
+\[
+\mathbf{S}/\tau = \begin{pmatrix} 2 & 0 \\ 1 & 1 \end{pmatrix}
+\]
+Qual é o valor aproximado de $\mathcal{L}_{\text{CLIP}}$ para esse \textit{batch}?
+
+\begin{enumerate}[a)]
+    \item $0.410$
+    \item $0.362$
+    \item $0.313$
+    \item $0.723$
+    \item $0.820$
+    \item $0.127$
+    \item $0.693$
+    \item $0.181$
+\end{enumerate}
+
+\end{enumerate}
+
+%% =============================================================
+%%  Formulário (última página)
+%% =============================================================
+\newgeometry{top=1cm,bottom=1cm,left=1.6cm,right=1.6cm}
+\renewcommand{\bloco}[1]{\par\vspace{0.1em}{\bfseries\normalsize #1}\par\vspace{-0.6em}{\color{gray!60}\rule{\linewidth}{0.4pt}}\par}
+\footnotesize
+\setlength{\parskip}{0.25em}
+\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+{\Large\bfseries Aprendizado Profundo} \hfill \textbf{Formulário, Unidades 4, 5 e 6}\\
+Prof. Lucas S. Kupssinskü
+
+\rule{\linewidth}{0.8pt}
+
+\bloco{Matemática Básica}
+
+\textbf{Sigmoide e perda com dois \textit{logits}} ($a$ é o \textit{logit} do alvo):
+\[
+  \sigma(z) = \frac{1}{1 + e^{-z}},
+  \qquad
+  -\ln\frac{e^{a}}{e^{a} + e^{b}} = \ln\!\left(1 + e^{\,b-a}\right).
+\]
+\textbf{Valores úteis:} $\ln 2 \approx 0.693$, \ $\ln 3 \approx 1.099$, \ $\ln(1 + e^{-1}) \approx 0.313$, \ $\ln(1 + e^{-2}) \approx 0.127$.
+
+\bloco{Atenção}
+
+\textbf{Scaled dot product attention} (\textit{query} $\mathbf{q}$ e vetores $\mathbf{x}_1, \ldots, \mathbf{x}_m$ de dimensão $d$):
+\[
+  \mathrm{score}(\mathbf{q}, \mathbf{x}_k) = \frac{\mathbf{q}\,\mathbf{x}_k^{\top}}{\sqrt{d}},
+  \qquad
+  a_k = \frac{\exp(\mathrm{score}(\mathbf{q}, \mathbf{x}_k))}{\sum_{i=1}^{m} \exp(\mathrm{score}(\mathbf{q}, \mathbf{x}_i))}.
+\]
+\textbf{Produto escalar de vetores aleatórios} ($u_i, v_i \sim \mathcal{N}(0,1)$ i.i.d., $\mathbf{u}, \mathbf{v} \in \mathbb{R}^{d}$): \quad $\mathbb{E}[\mathbf{u} \cdot \mathbf{v}] = 0$, \quad $\mathrm{var}[\mathbf{u} \cdot \mathbf{v}] = d$.
+
+\bloco{Tokenização}
+
+\textbf{Score de merge do WordPiece} (o BPE mescla o par adjacente de maior $\mathrm{freq}(xy)$):
+\[
+  \mathrm{score}(x, y) = \frac{\mathrm{freq}(xy)}{\mathrm{freq}(x)\cdot\mathrm{freq}(y)}.
+\]
+
+\bloco{Positional Encoding}
+
+\textbf{RoPE} (rotação de $\mathbf{q}$ e $\mathbf{k}$ dentro da atenção, um bloco $2\times 2$ por frequência):
+\[
+  \mathbf{R}_\theta(i) = \begin{pmatrix} \cos(i\theta) & -\sin(i\theta) \\ \sin(i\theta) & \phantom{-}\cos(i\theta) \end{pmatrix},
+  \qquad
+  \tilde{\mathbf{q}}_i = \mathbf{R}_\theta(i)\, \mathbf{q}_i,
+  \qquad
+  \tilde{\mathbf{k}}_j = \mathbf{R}_\theta(j)\, \mathbf{k}_j,
+  \qquad
+  \mathbf{R}_\theta(i)^\top \mathbf{R}_\theta(j) = \mathbf{R}_\theta(j{-}i).
+\]
+
+\bloco{Treinamento de LLMs}
+
+\textbf{LoRA} ($\mathbf{W}_0 \in \mathbb{R}^{d \times k}$ congelada; $\mathbf{B} \in \mathbb{R}^{d \times r}$ e $\mathbf{A} \in \mathbb{R}^{r \times k}$ treináveis):
+\[
+  \mathbf{h} = \mathbf{W}_0 \mathbf{x} + \frac{\alpha}{r}\, \mathbf{B} \mathbf{A} \mathbf{x},
+  \qquad
+  \#\text{parâmetros treináveis} = r\,(d + k).
+\]
+
+\bloco{GANs}
+
+\textbf{Discriminador ótimo} ($P$ é a densidade dos dados reais e $P^{*}$ a dos gerados):
+\[
+  D^{*}(x) = \frac{P(x)}{P(x) + P^{*}(x)}.
+\]
+
+\bloco{Normalizing Flows}
+
+\textbf{Mudança de variáveis} (bijeção $\mathbf{z} = f(\mathbf{x})$, $\dim \mathbf{z} = \dim \mathbf{x}$):
+\[
+  \log p_x(\mathbf{x}) = \log p_z\bigl(f(\mathbf{x})\bigr) + \log\bigl|\det J_f(\mathbf{x})\bigr|.
+\]
+
+\bloco{Modelos Difusores}
+
+\textbf{Amostragem reversa} (passo de \textit{denoising}; a U-Net $g_t[\cdot,\thetav_t]$ estima o ruído, $\alpha_t = \prod_{s=1}^{t}(1 - \beta_s)$ e $\boldsymbol{\epsilon} \sim \Nc(\mathbf{0},\mathbf{I})$):
+\[
+  \hat{\mathbf{z}}_{t-1} = \frac{1}{\sqrt{1-\beta_t}}\,\mathbf{z}_t - \frac{\beta_t}{\sqrt{1-\alpha_t}\,\sqrt{1-\beta_t}}\,g_t[\mathbf{z}_t,\thetav_t],
+  \qquad
+  \mathbf{z}_{t-1} = \hat{\mathbf{z}}_{t-1} + \sigma_t\,\boldsymbol{\epsilon}.
+\]
+
+\bloco{CLIP}
+
+\textbf{Perda simétrica} (\textit{batch} de $N$ pares; $S_{ij}$ é a similaridade entre a imagem $i$ e o texto $j$):
+\[
+  \mathcal{L}_{i\to t} = -\frac{1}{N}\sum_{i=1}^{N} \log\frac{\exp(S_{ii}/\tau)}{\sum_{j=1}^{N}\exp(S_{ij}/\tau)},
+  \quad
+  \mathcal{L}_{t\to i} = -\frac{1}{N}\sum_{j=1}^{N} \log\frac{\exp(S_{jj}/\tau)}{\sum_{i=1}^{N}\exp(S_{ij}/\tau)},
+  \quad
+  \mathcal{L}_{\text{CLIP}} = \tfrac{1}{2}\left(\mathcal{L}_{i\to t} + \mathcal{L}_{t\to i}\right).
+\]
+
+\end{document}
