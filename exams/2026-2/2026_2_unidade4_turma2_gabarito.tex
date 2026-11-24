@@ -1,0 +1,208 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{XCharter}
+\usepackage[brazilian]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage[xcharter,bigdelims,vvarbb]{newtxmath}
+% newtxmath's operators font requests the fontspec family `XCharter(0)' in OT1;
+% without these substitutions math digits and operator names silently fall back
+% to Computer Modern (LaTeX Font Warning: Font shape `OT1/XCharter(0)/m/n' undefined).
+\DeclareFontFamily{OT1}{XCharter(0)}{}
+\DeclareFontShape{OT1}{XCharter(0)}{m}{n}{<->ssub * XCharter-TLF/m/n}{}
+\DeclareFontShape{OT1}{XCharter(0)}{m}{it}{<->ssub * XCharter-TLF/m/it}{}
+\DeclareFontShape{OT1}{XCharter(0)}{b}{n}{<->ssub * XCharter-TLF/b/n}{}
+\DeclareFontShape{OT1}{XCharter(0)}{bx}{n}{<->ssub * XCharter-TLF/b/n}{}
+\usepackage{enumerate}
+\usepackage{xcolor}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+\begin{document}
+
+%% =============================================================
+%%  Header
+%% =============================================================
+{\Large\bfseries Aprendizado Profundo \textemdash{} Gabarito} \hfill \textbf{Prova, Unidade 4 (2026/2)}\\
+Prof. Lucas S. Kupssinskü
+
+\rule{\linewidth}{0.8pt}
+
+%% =============================================================
+%%  Objective questions
+%% =============================================================
+\section*{Questões Objetivas}
+
+\textbf{Quadro de respostas:}
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+\hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\\hline
+b & d & g & f & a & c & h & e & b \\\hline
+\end{tabular}
+\end{center}
+
+\color{blue}
+
+\subsection*{Questão 1 \textemdash{} Resposta: (b)}
+\textit{Scores} brutos: $\mathbf{q}\mathbf{k}_1^{\top} = 1 + 1 = 2$, $\ \mathbf{q}\mathbf{k}_2^{\top} = 1 - 1 = 0$, $\ \mathbf{q}\mathbf{k}_3^{\top} = 0$. Dividindo por $\sqrt{d} = \sqrt{4} = 2$: $[\,1,\;0,\;0\,]$.
+
+\textit{Softmax}: $a_1 = \dfrac{e}{e + 2} \approx \dfrac{2{,}718}{4{,}718} \approx 0{,}576$, $\quad a_2 = a_3 = \dfrac{1}{e + 2} \approx 0{,}212$.
+
+Contexto:
+\[
+\mathbf{c} = 0{,}576\,[1,\,0] + 0{,}212\,[0,\,2] + 0{,}212\,[2,\,0] = [\,0{,}576 + 0{,}424;\;\; 0{,}424\,] \approx [\,1{,}00;\; 0{,}42\,].
+\]
+Como $a_2 = a_3$ e os pesos somam $1$, a primeira coordenada vale $a_1 + 2a_3 = 1$ em qualquer variante; a segunda, $2a_2$, depende dos pesos.
+
+\textbf{(a)} não divide por $\sqrt{d}$: \textit{scores} $[2, 0, 0]$, $a_2 \approx 0{,}107$.
+\textbf{(c)} divide por $d = 4$ em vez de $\sqrt{d}$: \textit{scores} $[0{,}5;\, 0;\, 0]$, $a_2 \approx 0{,}274$.
+\textbf{(d)} divide por $\sqrt{d_v} = \sqrt{2}$, usando a dimensão dos \textit{values}: $a_2 \approx 0{,}164$.
+\textbf{(e)} usa pesos uniformes ($1/3$ cada), ignorando os \textit{scores}.
+\textbf{(f)} copia só o \textit{value} da \textit{key} mais parecida (argmax), uma atenção ``dura''.
+\textbf{(g)} troca o sinal dos \textit{scores}, tratando o produto escalar como distância: $a_2 \approx 0{,}422$.
+\textbf{(h)} usa $\exp(\mathrm{score})$ sem dividir pela soma: $e\,[1,0] + [0,2] + [2,0] = [4{,}72;\, 2]$, os pesos não somam $1$.
+
+\subsection*{Questão 2 \textemdash{} Resposta: (d)}
+\textbf{A} é a \textit{self-attention} do \textit{encoder}: \textit{queries}, \textit{keys} e \textit{values} vêm dos $4$ \textit{tokens} da origem, logo a matriz de pesos é $4 \times 4$. O \textit{encoder} lê a origem inteira, que já é conhecida, e não usa máscara.
+
+\textbf{B} é a \textit{self-attention} do \textit{decoder}: as três entradas vêm dos $5$ \textit{tokens} da entrada do \textit{decoder}, logo $5 \times 5$. Com \textit{teacher forcing}, a frase alvo inteira está na entrada, e a máscara causal impede que a posição $t$ veja os \textit{tokens} seguintes.
+
+\textbf{C} é a \textit{cross-attention}: a \textit{query} vem do \textit{decoder} (saída de B, $5$ linhas) e \textit{keys}/\textit{values} vêm da saída do \textit{encoder} ($4$ colunas), logo $5 \times 4$. Todos os \textit{tokens} da origem podem ser consultados em qualquer passo da geração, então não há máscara causal.
+
+\textbf{(a)} inverte os papéis na \textit{cross-attention} (\textit{queries} da origem).
+\textbf{(b)} e \textbf{(e)} aplicam máscara causal à \textit{cross-attention}, como se a origem fosse gerada junto com o alvo; (e) ainda remove a máscara de B.
+\textbf{(c)} mascara a \textit{self-attention} do \textit{encoder}, que lê uma origem totalmente conhecida.
+\textbf{(f)} remove a máscara de B, o que deixaria o \textit{decoder} copiar o próximo \textit{token} no treino.
+\textbf{(g)} supõe que as duas sequências foram preenchidas até o mesmo comprimento, o que o enunciado não diz.
+\textbf{(h)} trata a \textit{cross-attention} como atenção sobre a concatenação das duas sequências ($4 + 5 = 9$).
+
+\subsection*{Questão 3 \textemdash{} Resposta: (g)}
+Uma perda de validação próxima de zero significa que o modelo atribui probabilidade quase $1$ ao \textit{token} correto em praticamente toda posição, o que nenhum tradutor legítimo consegue. Sem a máscara causal, a posição $t$ da entrada do \textit{decoder} atende à posição $t+1$, que contém exatamente o \textit{token} que ela deve prever: o modelo aprende a copiar. Com \textit{teacher forcing} a cópia funciona no treino e na validação; na geração autorregressiva os \textit{tokens} futuros não existem, e a estratégia aprendida não serve.
+
+\textbf{(a)} Taxa de aprendizado alta produz perda oscilante ou divergente, e as curvas descem de forma suave.
+\textbf{(b)} \textit{Overfitting} aparece como perda de validação acima da de treino e subindo; as duas curvas acompanham-se até perto de zero.
+\textbf{(c)} Sem PE no \textit{encoder} a tradução perde a ordem da origem, o que eleva a perda; não a leva a zero.
+\textbf{(d)} Sem $\sqrt{d}$, a \textit{softmax} satura e o gradiente encolhe, o que deixa o treino lento, sem perda quase nula.
+\textbf{(e)} Sem LayerNorm o treino tende a ficar instável, o que também é incompatível com curvas suaves até zero.
+\textbf{(f)} Vocabulário pequeno alonga as sequências, mas não permite prever cada \textit{token} com certeza.
+\textbf{(h)} Gradiente que desaparece nos primeiros blocos impede a perda de cair, em vez de levá-la a zero.
+
+\subsection*{Questão 4 \textemdash{} Resposta: (f)}
+\textbf{I é correta.} A saída da posição $2$ é $\sum_j a_j \mathbf{v}_j$, com pesos que dependem só de $\mathbf{q}_2$ e das \textit{keys}. Trocar os \textit{tokens} 1 e 3 de lugar mantém o mesmo conjunto de pares (\textit{key}, \textit{value}) visível à posição 2, e a soma não depende da ordem das parcelas. É a equivariância a permutações da \textit{self-attention}.
+
+\textbf{II é incorreta.} Com a máscara causal, a posição $2$ vê apenas as posições $1$ e $2$. Antes da troca ela atende a $\{\mathbf{x}_1, \mathbf{x}_2\}$; depois, a $\{\mathbf{x}_3, \mathbf{x}_2\}$. O conjunto visível muda, e a saída muda. A máscara quebra a simetria, e por isso ela funciona como informação posicional implícita (a ideia por trás do NoPE).
+
+\textbf{III é correta.} As duas frases contêm os mesmos \textit{tokens} (\texttt{o}, \texttt{o}, \texttt{cão}, \texttt{mordeu}, \texttt{homem}), apenas permutados. Cada sub-bloco do \textit{encoder} é equivariante a permutações: a \textit{self-attention} pela razão de I, e a FFN, a LayerNorm e a soma residual porque agem em cada posição separadamente. A composição de blocos equivariantes é equivariante; logo, sem PE, o vetor final de \texttt{cão} é o mesmo nas duas frases, só muda de linha.
+
+\textbf{(a)} descarta III. \textbf{(b)}, \textbf{(d)}, \textbf{(e)} e \textbf{(g)} aceitam II, ignorando que a máscara causal torna o conjunto visível dependente da ordem. \textbf{(c)} descarta I, embora III dependa da mesma propriedade aplicada camada a camada. \textbf{(h)} descarta I e III.
+
+\subsection*{Questão 5 \textemdash{} Resposta: (a)}
+Com $H$ cabeças, cada uma tem $\mathbf{W}_Q^i, \mathbf{W}_K^i, \mathbf{W}_V^i \in \mathbb{R}^{512 \times 64}$, e pode aprender sua própria noção de similaridade (uma cabeça liga pronomes a referentes, outra verbos a sujeitos). O total das projeções é $3 \cdot 8 \cdot 512 \cdot 64 = 3 \cdot 512 \cdot 512$, igual ao de uma cabeça única de dimensão $512$.
+
+\textbf{(b)} Toda cabeça atende à sequência inteira; a divisão é na dimensão dos vetores, não nos \textit{tokens}.
+\textbf{(c)} Cada cabeça calcula uma matriz $m \times m$ completa; o custo de atenção não cai.
+\textbf{(d)} As matrizes são $512 \times 64$, pois cada cabeça projeta a entrada de dimensão $512$; o total de parâmetros não diminui.
+\textbf{(e)} Todas as cabeças recebem as mesmas entradas, sem nenhum deslocamento de posição; a ordem continua dependendo do PE.
+\textbf{(f)} A concatenação seguida de $\mathbf{W}_O$ combina as representações das cabeças em um único vetor; não há média de previsões de modelos independentes.
+\textbf{(g)} O fator de escala continua presente em cada cabeça, com $\sqrt{d} = \sqrt{64}$, em que $d$ é a dimensão por cabeça.
+\textbf{(h)} A máscara de um bloco é a mesma para todas as cabeças; \textit{encoder} e \textit{decoder} usam blocos distintos.
+
+\subsection*{Questão 6 \textemdash{} Resposta: (c)}
+A ordem é V (projeções por cabeça) $\to$ III (\textit{scores} escalados) $\to$ I (máscara) $\to$ VI (\textit{softmax}) $\to$ IV (soma ponderada dos \textit{values}) $\to$ II (concatenar) $\to$ VII ($\mathbf{W}_O$).
+
+\textbf{(a)} aplica a máscara depois da \textit{softmax}: as linhas deixam de somar $1$ e somar $-\infty$ aos pesos produz valores sem sentido.
+\textbf{(b)} concatena antes de multiplicar por $\mathbf{V}$: as cabeças ainda não produziram saída.
+\textbf{(d)} aplica $\mathbf{W}_O$ antes de concatenar; $\mathbf{W}_O \in \mathbb{R}^{Hd \times D}$ age sobre o vetor concatenado de dimensão $H \cdot d$.
+\textbf{(e)} soma a máscara antes de os \textit{scores} existirem.
+\textbf{(f)} calcula $\mathbf{Q}\mathbf{K}^{\top}$ antes de projetar $\mathbf{X}$ em $\mathbf{Q}$ e $\mathbf{K}$.
+\textbf{(g)} multiplica por $\mathbf{V}$ antes da \textit{softmax}, usando \textit{scores} com $-\infty$ como pesos.
+\textbf{(h)} concatena as projeções antes da atenção, misturando as cabeças antes que cada uma calcule seus pesos.
+
+\subsection*{Questão 7 \textemdash{} Resposta: (h)}
+A cada \textit{merge}, o BPE conta os pares adjacentes ponderados pela frequência das palavras, funde o mais frequente e \textbf{reconta} os pares sobre o corpus já atualizado.
+
+\textbf{Merge 1.} Divisões iniciais: \texttt{a\,m\,a\,\_} ($\times 6$), \texttt{c\,a\,m\,a\,\_} ($\times 3$), \texttt{m\,a\,m\,a\,\_} ($\times 2$). Em \texttt{mama\_} o par \texttt{(m,a)} ocorre duas vezes.
+\[
+\texttt{(m,a)}: 6 + 3 + 2 \cdot 2 = \mathbf{13}, \quad \texttt{(a,m)}: 6 + 3 + 2 = 11, \quad \texttt{(a,\_)}: 6 + 3 + 2 = 11, \quad \texttt{(c,a)}: 3.
+\]
+Funde \texttt{(m,a)} $\to$ \texttt{ma}: \texttt{a\,ma\,\_}, \texttt{c\,a\,ma\,\_}, \texttt{ma\,ma\,\_}.
+
+\textbf{Merge 2.} \texttt{(ma,\_)}: $6 + 3 + 2 = \mathbf{11}$; \texttt{(a,ma)}: $6 + 3 = 9$; \texttt{(c,a)}: $3$; \texttt{(ma,ma)}: $2$. Funde \texttt{(ma,\_)} $\to$ \texttt{ma\_}: \texttt{a\,ma\_}, \texttt{c\,a\,ma\_}, \texttt{ma\,ma\_}.
+
+\textbf{Merge 3.} \texttt{(a,ma\_)}: $6 + 3 = \mathbf{9}$; \texttt{(c,a)}: $3$; \texttt{(ma,ma\_)}: $2$. Funde \texttt{(a,ma\_)} $\to$ \texttt{ama\_}: \texttt{ama\_}, \texttt{c\,ama\_}, \texttt{ma\,ma\_}.
+
+Não há empates em nenhum passo. Em \texttt{mama\_}, o \texttt{a} que precede \texttt{ma\_} já foi absorvido por \texttt{ma} no \textit{merge} 1, por isso o \textit{merge} 3 não se aplica a essa palavra.
+
+\textbf{(a)} e \textbf{(e)} começam por \texttt{(a,m)}: ignorando a segunda ocorrência de \texttt{(m,a)} em \texttt{mama\_}, \texttt{(m,a)} ficaria com $11$, empatado com \texttt{(a,m)} e \texttt{(a,\_)}. Seguem com \texttt{(am,a)} e \texttt{(ama,\_)}, e (e) para no segundo \textit{merge}.
+\textbf{(b)} trata o BPE como tokenização por palavra, como se cada palavra do corpus virasse um \textit{token}; com $3$ \textit{merges} o vocabulário ganha só $3$ símbolos.
+\textbf{(c)} executa só os dois primeiros \textit{merges}.
+\textbf{(d)} executa só o primeiro \textit{merge}.
+\textbf{(f)} exige um quarto \textit{merge} e a ordem errada: funde \texttt{(c,a)}, de contagem $3$, antes de \texttt{(a,ma\_)}, de contagem $9$, e por isso \texttt{cama\_} fica \texttt{ca}$\cdot$\texttt{ma\_}.
+\textbf{(g)} começa por \texttt{(a,m)}, como (a), escolhe \texttt{(a,\_)} no empate do segundo \textit{merge} (ambos com $11$) e para antes do terceiro; com o terceiro \textit{merge}, \texttt{(am,a\_)}, chegaria à mesma segmentação de (a).
+
+\subsection*{Questão 8 \textemdash{} Resposta: (e)}
+O WordPiece aplica \textit{longest-match-first} guloso da esquerda para a direita, sem voltar atrás. A partir do início de \texttt{incrivel}, o maior prefixo no vocabulário é \texttt{inc} (não há \textit{token} \texttt{incr}\ldots). O restante, \texttt{rivel}, precisaria começar com um \textit{token} de continuação \texttt{\#\#r}\ldots, e não há nenhum. Quando a varredura não cobre a palavra, a palavra \textbf{inteira} vira \texttt{[UNK]}.
+
+\textbf{(a)} e \textbf{(b)} são segmentações válidas com o vocabulário, mas exigiriam escolher \texttt{in} em vez do prefixo mais longo \texttt{inc}; o algoritmo não faz essa busca.
+\textbf{(c)} e \textbf{(d)} trocam por \texttt{[UNK]} apenas o trecho não coberto; no WordPiece o \texttt{[UNK]} substitui a palavra toda. (d) ainda parte de \texttt{in}, que não é o maior prefixo.
+\textbf{(f)} pula o caractere \texttt{r}: a segmentação não reconstrói a palavra.
+\textbf{(g)} supõe uma decomposição em caracteres, como o \textit{byte-level} BPE faz com bytes; o WordPiece não tem esse recurso.
+\textbf{(h)} usa o \texttt{c} duas vezes (\texttt{inc} e \texttt{\#\#cri}), cobrindo mais caracteres do que a palavra tem.
+
+\subsection*{Questão 9 \textemdash{} Resposta: (b)}
+Com $d = 4$ há dois pares: $k = 0$ com $\omega_0 = 100^{0} = 1$ (dimensões 0 e 1) e $k = 1$ com $\omega_1 = 100^{-2/4} = 0{,}1$ (dimensões 2 e 3). As dimensões pares usam seno (valem $0$ em $i = 0$) e as ímpares, cosseno (valem $1$ em $i = 0$).
+
+\begin{itemize}
+    \item Dimensão 0: $\sin(i)$, começa em $0$ e oscila rápido (período $2\pi \approx 6{,}3$): curva \textbf{B}.
+    \item Dimensão 1: $\cos(i)$, começa em $1$ e oscila rápido: curva \textbf{D}.
+    \item Dimensão 2: $\sin(0{,}1\,i)$, começa em $0$ e sobe devagar (período $\approx 63$): curva \textbf{C}.
+    \item Dimensão 3: $\cos(0{,}1\,i)$, começa em $1$ e desce devagar: curva \textbf{A}.
+\end{itemize}
+
+\textbf{(a)} troca seno e cosseno dentro de cada par.
+\textbf{(c)} troca as frequências, atribuindo a frequência lenta ao par $k = 0$.
+\textbf{(d)} troca seno/cosseno e as frequências ao mesmo tempo.
+\textbf{(e)} supõe que as dimensões $0$ e $1$ são os senos (rápido e lento) e $2$ e $3$ os cossenos.
+\textbf{(f)} supõe cossenos nas dimensões $0$ e $1$ e senos nas dimensões $2$ e $3$.
+\textbf{(g)} mistura frequências dentro dos pares (seno rápido com cosseno lento nas dimensões 0 e 1); seno e cosseno de um par compartilham $\omega_k$.
+\textbf{(h)} põe os dois senos nas dimensões 0 e 1 e os dois cossenos nas dimensões 2 e 3, com a frequência lenta antes da rápida em cada metade.
+
+%% =============================================================
+%%  Dissertative question
+%% =============================================================
+\section*{Questão Dissertativa}
+
+\subsection*{Questão 10}
+
+O trecho tem problemas de formulação nas três modificações, dois deles em M1, que correspondem à parte (a), e problemas de avaliação, que correspondem à parte (b). Para a parte (a), basta \textbf{um} problema corretamente justificado; os demais servem de referência para a correção.
+
+\textbf{(a) Problemas da formulação (0{,}5).}
+
+\textbf{M1 quebra a dependência apenas da posição relativa.} No RoPE original, $\mathbf{R}(i\theta_k)^{\top}\mathbf{R}(j\theta_k) = \mathbf{R}\bigl((j - i)\theta_k\bigr)$: o \textit{score} depende só de $j - i$. Com M1, o ângulo efetivo passa a ser $\bigl(\ln(1+j) - \ln(1+i)\bigr)\theta_k = \ln\frac{1+j}{1+i}\,\theta_k$, que depende das posições absolutas. O mesmo deslocamento de $1$ \textit{token} vale $\ln 2\,\theta_k \approx 0{,}69\,\theta_k$ entre as posições $0$ e $1$, e $\ln\frac{60\,001}{60\,000}\,\theta_k \approx 1{,}7 \cdot 10^{-5}\,\theta_k$ perto da posição $60\,000$: no fim do contexto, vizinhos ficam praticamente indistinguíveis, mesmo nos blocos rápidos, e a resolução local se perde. Além disso, como não há \textit{fine-tuning}, M1 altera o ângulo de \textbf{todas} as posições $i > 0$, inclusive dentro dos $4\,096$ \textit{tokens} de treino (por exemplo, $i = 100$ passa de $100\,\theta_k$ para $4{,}6\,\theta_k$). Os pesos foram aprendidos com outra geometria, então o modelo deve piorar até em contextos curtos; a ausência do resultado em $4$K na tabela é coerente com isso.
+
+\textbf{M2 elimina a informação relativa.} Sem rotacionar a \textit{key}, $\tilde{\mathbf{q}}_i\,\mathbf{k}_j^{\top} = \mathbf{q}_i\,\mathbf{R}(\varphi_i)^{\top}\mathbf{k}_j^{\top}$ depende apenas da posição $i$ da \textit{query}. O fator $\mathbf{R}(\varphi_i)^{\top}$ é o mesmo para todas as \textit{keys} $j$, então nenhuma \textit{key} carrega sua posição, e a atenção sobre $j$ não distingue \textit{tokens} próximos de distantes. A posição relativa deixa de existir; restaria apenas a informação implícita da máscara causal, como no NoPE, e com um modelo treinado para outra coisa.
+
+\textbf{M3 quebra a preservação de norma e satura a \textit{softmax}.} A rotação preserva a norma, mas o fator $(1 + i/L_\text{train})$ chega a $1 + 65\,535/4\,096 \approx 17$ na última posição: todos os \textit{scores} dessa \textit{query} são multiplicados por $\approx 17$, o que equivale a dividir a temperatura da \textit{softmax} por $17$. A distribuição fica quase \textit{one-hot}, com o mesmo problema que a divisão por $\sqrt{d}$ evita (\textit{softmax} saturada e gradientes pequenos), e o efeito depende da posição absoluta da \textit{query}. O argumento de ``diluição'' também não justifica um fator linear em $i$.
+
+\textit{Critério:} $0{,}5$ para um problema identificado com a justificativa no \textit{score} (dependência de $i$ e $j$ absolutos, perda da informação relativa ou escala dos \textit{logits}); $0$ para uma crítica genérica sem o efeito no \textit{score}.
+
+\textbf{(b) Avaliação experimental (0{,}5).}
+
+A conclusão não é sustentada. A perplexidade é uma média sobre todos os \textit{tokens}, e a maior parte deles é prevista a partir do contexto local; um modelo pode ter perplexidade baixa em $64$K ignorando os primeiros $60$K \textit{tokens}. Perplexidade estável mostra que o modelo não colapsa, mas não mostra que ele \textbf{usa} o contexto distante. Além disso:
+\begin{itemize}
+    \item falta o resultado do StretchRoPE em $4$K, necessário para verificar se o método degrada contextos curtos (o que M1 prevê);
+    \item a única comparação é com o RoPE sem ajuste, que extrapola mal por construção; faltam \textit{baselines} de extensão de contexto como \textit{Position Interpolation} e YaRN;
+    \item não há ablação de M1, M2 e M3, então não se sabe qual modificação produz o efeito.
+\end{itemize}
+Experimentos a exigir: tarefas de recuperação de longo alcance, como \textit{needle in a haystack} variando o comprimento do contexto e a profundidade da informação, e QA multi-documento variando a posição do documento relevante (\textit{lost in the middle}); a tabela completa de perplexidade incluindo $4$K; comparação com PI e YaRN; e ablação das três modificações.
+
+\textit{Critério:} $0{,}5$ para quem afirma que a perplexidade não mede o uso do contexto longo \textbf{e} propõe pelo menos uma avaliação de recuperação de longo alcance (ou aponta, com justificativa, outra falha da avaliação: ausência de $4$K, de \textit{baselines} ou de ablação, junto com o experimento que a corrige).
+
+\color{black}
+
+\end{document}

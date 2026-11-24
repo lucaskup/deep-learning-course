@@ -1,0 +1,454 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{XCharter}
+\usepackage[brazilian]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage[xcharter,bigdelims,vvarbb]{newtxmath}
+% newtxmath's operators font requests the fontspec family `XCharter(0)' in OT1;
+% without these substitutions math digits and operator names silently fall back
+% to Computer Modern (LaTeX Font Warning: Font shape `OT1/XCharter(0)/m/n' undefined).
+\DeclareFontFamily{OT1}{XCharter(0)}{}
+\DeclareFontShape{OT1}{XCharter(0)}{m}{n}{<->ssub * XCharter-TLF/m/n}{}
+\DeclareFontShape{OT1}{XCharter(0)}{m}{it}{<->ssub * XCharter-TLF/m/it}{}
+\DeclareFontShape{OT1}{XCharter(0)}{b}{n}{<->ssub * XCharter-TLF/b/n}{}
+\DeclareFontShape{OT1}{XCharter(0)}{bx}{n}{<->ssub * XCharter-TLF/b/n}{}
+\usepackage{enumerate}
+\usepackage{array}
+\usepackage{multicol}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+\renewcommand{\arraystretch}{1.4}
+
+% Boxed token marker for tokenization questions (mirrors the \tok command
+% of slides/04-transformers/02-tokenizacao.tex, in print-friendly gray).
+\newcommand{\tok}[1]{{\setlength{\fboxsep}{2pt}\fcolorbox{black!50}{gray!10}{\strut\texttt{#1}}}}
+
+\begin{document}
+
+%% =============================================================
+%%  Header
+%% =============================================================
+{\Large\bfseries Aprendizado Profundo} \hfill \textbf{Prova, Unidade 4 (2026/2)}\\
+Prof. Lucas S. Kupssinskü \hfill Data: \rule{3cm}{0.4pt}\\[0.4em]
+Nome: \rule{12cm}{0.4pt}
+
+\rule{\linewidth}{0.8pt}
+
+%% =============================================================
+%%  Response grid
+%% =============================================================
+\textbf{Quadro de respostas (questões objetivas):}\\[0.3em]
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Questão} & \textbf{a} & \textbf{b} & \textbf{c} & \textbf{d} & \textbf{e} & \textbf{f} & \textbf{g} & \textbf{h} \\\hline
+1 & & & & & & & & \\\hline
+2 & & & & & & & & \\\hline
+3 & & & & & & & & \\\hline
+4 & & & & & & & & \\\hline
+5 & & & & & & & & \\\hline
+\end{tabular}
+\hspace{1.2cm}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Questão} & \textbf{a} & \textbf{b} & \textbf{c} & \textbf{d} & \textbf{e} & \textbf{f} & \textbf{g} & \textbf{h} \\\hline
+6 & & & & & & & & \\\hline
+7 & & & & & & & & \\\hline
+8 & & & & & & & & \\\hline
+9 & & & & & & & & \\\hline
+\end{tabular}
+\end{center}
+
+\rule{\linewidth}{0.4pt}
+
+%% =============================================================
+%%  Objective questions  (9 x 1,0 = 9,0 pts)
+%% =============================================================
+\section*{Questões Objetivas (9{,}0 pts)}
+\textit{Cada questão possui apenas uma alternativa correta. Marque a letra escolhida no quadro de respostas.}
+
+\begin{enumerate}[1)]
+
+%% ---------- Q1: OBJ-A numerical (cross-attention context vector) ----------
+\item (1{,}0) Em um bloco de \textit{cross-attention} de cabeça única, a \textit{query} do \textit{token} que o \textit{decoder} está processando é $\mathbf{q} = [\,1,\;1,\;0,\;0\,]$. A saída do \textit{encoder} para uma origem de três \textit{tokens} já foi projetada nas \textit{keys} e \textit{values} abaixo (dimensão das \textit{keys} $d = 4$, dimensão dos \textit{values} $d_v = 2$):
+\begin{gather*}
+\mathbf{k}_1 = [\,1,\;1,\;0,\;0\,], \qquad \mathbf{k}_2 = [\,1,\;-1,\;0,\;0\,], \qquad \mathbf{k}_3 = [\,0,\;0,\;1,\;1\,], \\
+\mathbf{v}_1 = [\,1,\;0\,], \qquad \mathbf{v}_2 = [\,0,\;2\,], \qquad \mathbf{v}_3 = [\,2,\;0\,].
+\end{gather*}
+Usando \textit{scaled dot product attention}, $\mathrm{score}(\mathbf{q}, \mathbf{k}_i) = \mathbf{q}\,\mathbf{k}_i^{\top}/\sqrt{d}$, qual é, aproximadamente, o vetor de contexto $\mathbf{c} = \sum_i a_i \mathbf{v}_i$? Use $e \approx 2{,}718$.
+
+Expressões úteis:
+\[
+a_i = \frac{\exp\bigl(\mathrm{score}(\mathbf{q}, \mathbf{k}_i)\bigr)}{\sum_{j} \exp\bigl(\mathrm{score}(\mathbf{q}, \mathbf{k}_j)\bigr)}, \qquad \mathbf{c} = \sum_i a_i\, \mathbf{v}_i.
+\]
+
+\begin{enumerate}[a)]
+    \item $\mathbf{c} \approx [\,1{,}00;\; 0{,}21\,]$
+    \item $\mathbf{c} \approx [\,1{,}00;\; 0{,}42\,]$
+    \item $\mathbf{c} \approx [\,1{,}00;\; 0{,}55\,]$
+    \item $\mathbf{c} \approx [\,1{,}00;\; 0{,}33\,]$
+    \item $\mathbf{c} \approx [\,1{,}00;\; 0{,}67\,]$
+    \item $\mathbf{c} \approx [\,1{,}00;\; 0{,}00\,]$
+    \item $\mathbf{c} \approx [\,1{,}00;\; 0{,}84\,]$
+    \item $\mathbf{c} \approx [\,4{,}72;\; 2{,}00\,]$
+\end{enumerate}
+
+%% ---------- Q2: OBJ-J diagram (shapes and masks of the three attention blocks) ----------
+\pagebreak
+\item (1{,}0) O diagrama mostra um \textit{transformer encoder-decoder} com um bloco de cada lado, durante o treinamento de um tradutor. O \textit{encoder} recebe a origem \texttt{O gato preto dormiu} ($4$ \textit{tokens}) e o \textit{decoder} recebe \texttt{<bos> The black cat slept} ($5$ \textit{tokens}). Os três blocos de atenção estão identificados apenas por A, B e C; as setas que contornam os sub-blocos são as conexões residuais.
+
+\begin{center}
+\begin{tikzpicture}[
+    >=Stealth, font=\small,
+    blk/.style={draw, rounded corners=2pt, minimum width=3.3cm, minimum height=0.65cm, align=center},
+    att/.style={blk, fill=gray!15, font=\small\bfseries},
+    an/.style={blk, minimum height=0.5cm, font=\footnotesize},
+]
+    % encoder
+    \node[blk] (eemb) at (0,0) {Embedding + PE};
+    \node[att, above=0.4cm of eemb] (A) {Atenção A};
+    \node[an, above=0.3cm of A] (ean1) {Add \& Norm};
+    \node[blk, above=0.4cm of ean1] (effn) {Feed Forward};
+    \node[an, above=0.3cm of effn] (ean2) {Add \& Norm};
+    \draw[->] (eemb) -- (A);
+    \draw[->] (A) -- (ean1);
+    \draw[->] (ean1) -- (effn);
+    \draw[->] (effn) -- (ean2);
+    \node[below=0.35cm of eemb, font=\footnotesize] (ein) {\texttt{O gato preto dormiu}};
+    \draw[->] (ein) -- (eemb);
+    \node[left=0.6cm of effn, font=\footnotesize\itshape] {encoder};
+    % encoder skip connections (left side)
+    \draw[->] ($(eemb.north)!0.5!(A.south)$) -- ++(-1.95,0) |- (ean1.west);
+    \draw[->] ($(ean1.north)!0.5!(effn.south)$) -- ++(-1.95,0) |- (ean2.west);
+
+    % decoder
+    \node[blk] (demb) at (6,0) {Embedding + PE};
+    \node[att, above=0.4cm of demb] (B) {Atenção B};
+    \node[an, above=0.3cm of B] (dan1) {Add \& Norm};
+    \node[att, above=0.4cm of dan1] (C) {Atenção C};
+    \node[an, above=0.3cm of C] (dan2) {Add \& Norm};
+    \node[blk, above=0.4cm of dan2] (dffn) {Feed Forward};
+    \node[an, above=0.3cm of dffn] (dan3) {Add \& Norm};
+    \node[blk, above=0.4cm of dan3] (out) {Linear + Softmax};
+    \draw[->] (demb) -- (B);
+    \draw[->] (B) -- (dan1);
+    \draw[->] (dan1) -- (C);
+    \draw[->] (C) -- (dan2);
+    \draw[->] (dan2) -- (dffn);
+    \draw[->] (dffn) -- (dan3);
+    \draw[->] (dan3) -- (out);
+    \node[below=0.35cm of demb, font=\footnotesize] (din) {\texttt{<bos> The black cat slept}};
+    \draw[->] (din) -- (demb);
+    \node[right=0.1cm of out, font=\footnotesize\itshape] {decoder};
+    % decoder skip connections (right side)
+    \draw[->] ($(demb.north)!0.5!(B.south)$) -- ++(1.95,0) |- (dan1.east);
+    \draw[->] ($(dan1.north)!0.5!(C.south)$) -- ++(1.95,0) |- (dan2.east);
+    \draw[->] ($(dan2.north)!0.5!(dffn.south)$) -- ++(1.95,0) |- (dan3.east);
+
+    % encoder output into C
+    \draw[->] (ean2.north) -- ++(0,0.35) -| ([xshift=-0.7cm]C.west) -- (C.west);
+\end{tikzpicture}
+\end{center}
+
+Considere uma única cabeça em cada bloco. Indique, para A, B e C, as dimensões da matriz de pesos da atenção (após a \textit{softmax}, no formato linhas $\times$ colunas, com uma linha por \textit{query}) e se o bloco aplica máscara causal.
+
+Expressões úteis:
+\[
+\mathrm{attention}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \mathrm{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^{\top}}{\sqrt{d}} + \mathbf{M}\right)\mathbf{V}, \qquad \mathbf{Q} \in \mathbb{R}^{n_q \times d}, \quad \mathbf{K} \in \mathbb{R}^{n_k \times d}, \quad \mathbf{V} \in \mathbb{R}^{n_k \times d_v},
+\]
+com $\mathbf{M} = \mathbf{0}$ sem máscara, ou $M_{ij} = -\infty$ para $j > i$ e $M_{ij} = 0$ nas demais posições com máscara causal.
+
+\begin{enumerate}[a)]
+    \item A: $4 \times 4$, sem máscara; \quad B: $5 \times 5$, com máscara; \quad C: $4 \times 5$, sem máscara.
+    \item A: $4 \times 4$, sem máscara; \quad B: $5 \times 5$, com máscara; \quad C: $5 \times 4$, com máscara.
+    \item A: $4 \times 4$, com máscara; \quad B: $5 \times 5$, com máscara; \quad C: $5 \times 4$, sem máscara.
+    \item A: $4 \times 4$, sem máscara; \quad B: $5 \times 5$, com máscara; \quad C: $5 \times 4$, sem máscara.
+    \item A: $4 \times 4$, sem máscara; \quad B: $5 \times 5$, sem máscara; \quad C: $5 \times 4$, com máscara.
+    \item A: $4 \times 4$, sem máscara; \quad B: $5 \times 5$, sem máscara; \quad C: $5 \times 4$, sem máscara.
+    \item A: $5 \times 5$, sem máscara; \quad B: $5 \times 5$, com máscara; \quad C: $5 \times 5$, sem máscara.
+    \item A: $4 \times 4$, sem máscara; \quad B: $5 \times 5$, com máscara; \quad C: $9 \times 9$, sem máscara.
+\end{enumerate}
+
+%% ---------- Q3: OBJ-C scenario diagnostic (missing causal mask), with plot ----------
+\pagebreak
+\item (1{,}0) Uma equipe treina um \textit{transformer encoder-decoder} para tradução com \textit{teacher forcing} (no treino, o \textit{decoder} recebe como entrada a frase alvo correta, e não os \textit{tokens} que ele próprio gerou, e todas as posições são previstas em uma única passada). O \textit{pipeline} de dados foi verificado: o \textit{decoder} recebe a frase alvo deslocada uma posição à direita, com \texttt{<bos>} na frente, e em cada posição deve prever o \textit{token} seguinte. As curvas abaixo mostram a perda (entropia cruzada média por \textit{token}) no treino e na validação, ambas calculadas com \textit{teacher forcing}.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=9cm, height=4.6cm,
+    xlabel={época}, ylabel={perda por \textit{token}},
+    xmin=0, xmax=10, ymin=0, ymax=5,
+    grid=major, grid style={gray!25},
+    legend style={font=\footnotesize, draw=none, fill=white, at={(0.97,0.95)}, anchor=north east},
+    tick label style={font=\footnotesize}, label style={font=\footnotesize},
+]
+    \addplot[thick, black, domain=0:10, samples=100] {4.6*exp(-1.6*x) + 0.01};
+    \addlegendentry{treino}
+    \addplot[thick, black, dashed, domain=0:10, samples=100] {4.6*exp(-1.45*x) + 0.02};
+    \addlegendentry{validação}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+Na inferência, porém, quando o modelo gera a tradução \textit{token} a \textit{token} e realimenta cada \textit{token} gerado, as saídas são incoerentes desde a primeira frase testada. Qual é a causa mais provável?
+
+Expressões úteis: a perda por \textit{token} de uma frase alvo $y_1, \dots, y_n$ e a média geométrica das probabilidades atribuídas aos \textit{tokens} corretos são
+\[
+\mathcal{L} = -\frac{1}{n}\sum_{t=1}^{n} \ln p_t(y_t), \qquad \Bigl(\prod_{t=1}^{n} p_t(y_t)\Bigr)^{1/n} = e^{-\mathcal{L}},
+\]
+em que $p_t$ é a distribuição prevista pelo \textit{decoder} na posição $t$.
+
+\begin{enumerate}[a)]
+    \item A taxa de aprendizado está alta demais, e o otimizador saltou para uma região da perda que só funciona com \textit{teacher forcing}.
+    \item O modelo sofreu \textit{overfitting}: memorizou os pares de treino e não generaliza para frases que ainda não viu.
+    \item Faltou somar o \textit{positional encoding} no \textit{encoder}, e o modelo trata a frase de origem como um conjunto sem ordem.
+    \item Os \textit{scores} não foram divididos por $\sqrt{d}$, e a \textit{softmax} saturada impediu o \textit{decoder} de aprender a gerar.
+    \item A LayerNorm foi removida dos blocos, e a escala das ativações cresce a cada camada até desestabilizar a geração.
+    \item O vocabulário do \textit{tokenizer} é pequeno demais, e as frases geradas ficam longas demais para o \textit{decoder}.
+    \item A \textit{self-attention} do \textit{decoder} foi implementada sem a máscara causal, e cada posição enxerga os \textit{tokens} seguintes.
+    \item O \textit{encoder} com muitos blocos é profundo demais, e o gradiente some antes de chegar aos primeiros blocos da pilha.
+\end{enumerate}
+
+%% ---------- Q4: OBJ-B I/II/III (permutation equivariance) ----------
+\pagebreak
+\item (1{,}0) Considere um \textit{transformer} em que \textbf{nenhum} \textit{positional encoding} é usado. Sobre as asserções abaixo:
+
+\textbf{I.} Na \textit{self-attention} do \textit{encoder}, aplicada a uma sequência de quatro \textit{tokens}, trocar de lugar o primeiro e o terceiro \textit{tokens} não altera o vetor de saída da segunda posição.
+
+\textbf{II.} Na \textit{self-attention} com máscara causal do \textit{decoder}, aplicada a uma sequência de quatro \textit{tokens}, trocar de lugar o primeiro e o terceiro \textit{tokens} também não altera o vetor de saída da segunda posição.
+
+\textbf{III.} As frases \textit{``o cão mordeu o homem''} e \textit{``o homem mordeu o cão''} produzem, na saída da pilha inteira do \textit{encoder}, o mesmo conjunto de vetores, apenas em ordem diferente.
+
+Expressões úteis: a saída da posição $t$ em uma camada de \textit{self-attention} é
+\[
+\mathbf{c}_t = \sum_{j} a_{tj}\, \mathbf{v}_j, \qquad a_{tj} = \frac{\exp(s_{tj})}{\sum_{l} \exp(s_{tl})}, \qquad s_{tj} = \frac{\mathbf{q}_t \mathbf{k}_j^{\top}}{\sqrt{d}} + M_{tj},
+\]
+com $\mathbf{q}_t = \mathbf{x}_t \mathbf{W}_Q$, $\mathbf{k}_j = \mathbf{x}_j \mathbf{W}_K$, $\mathbf{v}_j = \mathbf{x}_j \mathbf{W}_V$; $M_{tj} = 0$ sem máscara e $M_{tj} = -\infty$ para $j > t$ com máscara causal.
+
+\begin{multicols}{2}
+\begin{enumerate}[a)]
+    \item Apenas I está correta.
+    \item Apenas II está correta.
+    \item Apenas III está correta.
+    \item Apenas I e II estão corretas.
+    \item Apenas II e III estão corretas.
+    \item Apenas I e III estão corretas.
+    \item Todas estão corretas.
+    \item Nenhuma está correta.
+\end{enumerate}
+\end{multicols}
+
+%% ---------- Q5: OBJ-D architectural purpose (multi-head attention) ----------
+\item (1{,}0) Um \textit{transformer} com $D = 512$ usa \textit{Multi-Head Attention} com $H = 8$ cabeças de dimensão $D/H = 64$, cujas saídas são concatenadas e projetadas por $\mathbf{W}_O$, em vez de uma única cabeça de dimensão $512$. Por que a arquitetura divide a atenção em várias cabeças?
+
+Expressões úteis:
+\[
+\mathrm{MultiHead}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \mathrm{Concat}(\mathrm{head}_1, \dots, \mathrm{head}_H)\, \mathbf{W}_O, \qquad \mathrm{head}_i = \mathrm{attention}(\mathbf{Q}\mathbf{W}_Q^i, \mathbf{K}\mathbf{W}_K^i, \mathbf{V}\mathbf{W}_V^i),
+\]
+com $\mathbf{W}_Q^i, \mathbf{W}_K^i, \mathbf{W}_V^i \in \mathbb{R}^{D \times D/H}$ e $\mathbf{W}_O \in \mathbb{R}^{D \times D}$.
+
+\begin{enumerate}[a)]
+    \item Cada cabeça tem projeções $\mathbf{W}_Q^i, \mathbf{W}_K^i, \mathbf{W}_V^i$ próprias e pode aprender um critério de similaridade diferente, sem aumentar o número de parâmetros das projeções.
+    \item Cada cabeça processa apenas um oitavo dos \textit{tokens} da sequência, o que permite atender sequências oito vezes mais longas com a mesma memória.
+    \item As cabeças reduzem o custo da matriz de atenção de $m \times m$ para $m \times m/8$, pois cada uma compara a \textit{query} com uma fração das \textit{keys}.
+    \item As oito cabeças reduzem o número de parâmetros das projeções por um fator $8$, já que cada matriz de projeção passa a ter dimensão $64 \times 64$.
+    \item Cada cabeça recebe um deslocamento de posição diferente, de modo que o conjunto das cabeças codifica a ordem dos \textit{tokens} sem \textit{positional encoding}.
+    \item As cabeças funcionam como um \textit{ensemble} regularizado: cada uma recebe um \textit{dropout} independente, e a concatenação faz a média das previsões.
+    \item Com $64$ dimensões por cabeça, a \textit{softmax} deixa de saturar, e o fator $1/\sqrt{d}$ deixa de ser necessário no cálculo dos \textit{scores} de atenção.
+    \item As cabeças permitem aplicar a máscara causal só em parte delas, combinando no mesmo bloco o comportamento do \textit{encoder} e o do \textit{decoder}.
+\end{enumerate}
+
+%% ---------- Q6: OBJ-G ordering (masked multi-head attention forward pass) ----------
+\pagebreak
+\item (1{,}0) Os passos abaixo calculam a saída de um bloco de \textit{Masked Multi-Head Attention} do \textit{decoder}, mas estão fora de ordem:
+
+\begin{center}
+\begin{tabular}{rl}
+\textbf{I.}   & Somar aos \textit{scores} a matriz $\mathbf{M}$, com $M_{ij} = -\infty$ para $j > i$ e $0$ nas demais posições. \\
+\textbf{II.}  & Concatenar as saídas das $H$ cabeças. \\
+\textbf{III.} & Calcular, em cada cabeça, os \textit{scores} $\mathbf{Q}\mathbf{K}^{\top}/\sqrt{d}$. \\
+\textbf{IV.}  & Multiplicar, em cada cabeça, a matriz de pesos da atenção por $\mathbf{V}$. \\
+\textbf{V.}   & Projetar a entrada $\mathbf{X}$ em $\mathbf{Q}$, $\mathbf{K}$ e $\mathbf{V}$ com as matrizes $\mathbf{W}_Q^i, \mathbf{W}_K^i, \mathbf{W}_V^i$ de cada cabeça. \\
+\textbf{VI.}  & Aplicar a \textit{softmax} linha a linha. \\
+\textbf{VII.} & Multiplicar o resultado por $\mathbf{W}_O$. \\
+\end{tabular}
+\end{center}
+
+Qual sequência produz a saída correta do bloco?
+
+Expressões úteis: com $\mathbf{X} \in \mathbb{R}^{n \times D}$ e $d = D/H$,
+\[
+\mathbf{W}_Q^i, \mathbf{W}_K^i, \mathbf{W}_V^i \in \mathbb{R}^{D \times d}, \qquad \mathbf{W}_O \in \mathbb{R}^{Hd \times D}, \qquad \mathrm{softmax}(\mathbf{z})_j = \frac{e^{z_j}}{\sum_l e^{z_l}}, \qquad e^{-\infty} = 0.
+\]
+
+\begin{enumerate}[a)]
+    \item V, III, VI, I, IV, II, VII
+    \item V, III, I, VI, II, IV, VII
+    \item V, III, I, VI, IV, II, VII
+    \item V, III, I, VI, IV, VII, II
+    \item V, I, III, VI, IV, II, VII
+    \item III, V, I, VI, IV, II, VII
+    \item V, III, I, IV, VI, II, VII
+    \item V, II, III, I, VI, IV, VII
+\end{enumerate}
+
+%% ---------- Q7: OBJ-A numerical (BPE training, three merges with recounting) ----------
+\item (1{,}0) Um \textit{tokenizer} BPE é treinado sobre um corpus já pré-tokenizado, com marcador de fim de palavra \texttt{\_}:
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+Palavra & \texttt{ama\_} & \texttt{cama\_} & \texttt{mama\_} \\\hline
+Frequência & $6$ & $3$ & $2$ \\\hline
+\end{tabular}
+\end{center}
+O vocabulário inicial é formado pelos caracteres \texttt{a}, \texttt{c}, \texttt{m} e \texttt{\_}, e o treino executa $k = 3$ \textit{merges}. Ao final do treino, como fica a segmentação das três palavras do corpus, na ordem \texttt{ama\_}, \texttt{cama\_}, \texttt{mama\_}?
+
+\begin{enumerate}[a)]
+    \item \tok{ama\_} \quad ; \quad \tok{c}~\tok{ama\_} \quad ; \quad \tok{m}~\tok{ama\_}
+    \item \tok{ama\_} \quad ; \quad \tok{cama\_} \quad ; \quad \tok{mama\_}
+    \item \tok{a}~\tok{ma\_} \quad ; \quad \tok{c}~\tok{a}~\tok{ma\_} \quad ; \quad \tok{ma}~\tok{ma\_}
+    \item \tok{a}~\tok{ma}~\tok{\_} \quad ; \quad \tok{c}~\tok{a}~\tok{ma}~\tok{\_} \quad ; \quad \tok{ma}~\tok{ma}~\tok{\_}
+    \item \tok{ama}~\tok{\_} \quad ; \quad \tok{c}~\tok{ama}~\tok{\_} \quad ; \quad \tok{m}~\tok{ama}~\tok{\_}
+    \item \tok{ama\_} \quad ; \quad \tok{ca}~\tok{ma\_} \quad ; \quad \tok{ma}~\tok{ma\_}
+    \item \tok{am}~\tok{a\_} \quad ; \quad \tok{c}~\tok{am}~\tok{a\_} \quad ; \quad \tok{m}~\tok{am}~\tok{a\_}
+    \item \tok{ama\_} \quad ; \quad \tok{c}~\tok{ama\_} \quad ; \quad \tok{ma}~\tok{ma\_}
+\end{enumerate}
+
+%% ---------- Q8: OBJ-A WordPiece greedy longest-match inference ----------
+\item (1{,}0) Um \textit{tokenizer} WordPiece tem um vocabulário que contém, entre outros, os \textit{tokens}
+\begin{center}
+\texttt{in}, \quad \texttt{inc}, \quad \texttt{\#\#c}, \quad \texttt{\#\#cri}, \quad \texttt{\#\#crivel}, \quad \texttt{\#\#ivel}, \quad \texttt{\#\#vel}
+\end{center}
+e nenhum outro \textit{token} começa com \texttt{inc}, \texttt{\#\#r} ou \texttt{\#\#ri}. Na inferência, como fica a tokenização da palavra \texttt{incrivel}?
+
+\begin{multicols}{2}
+\begin{enumerate}[a)]
+    \item \tok{in}~\tok{\#\#crivel}
+    \item \tok{in}~\tok{\#\#cri}~\tok{\#\#vel}
+    \item \tok{inc}~\tok{[UNK]}
+    \item \tok{in}~\tok{\#\#c}~\tok{[UNK]}
+    \item \tok{[UNK]}
+    \item \tok{inc}~\tok{\#\#ivel}
+    \item \tok{i}~\tok{\#\#n}~\tok{\#\#c}~\tok{\#\#r}~\tok{\#\#i}~\tok{\#\#v}~\tok{\#\#e}~\tok{\#\#l}
+    \item \tok{inc}~\tok{\#\#cri}~\tok{\#\#vel}
+\end{enumerate}
+\end{multicols}
+
+%% ---------- Q9: OBJ-H matching with plot (sinusoidal PE dimensions) ----------
+\item (1{,}0) Um \textit{positional encoding} sinusoidal com $d = 4$ usa
+\[
+\mathrm{PE}(i, 2k) = \sin(i \cdot \omega_k), \qquad \mathrm{PE}(i, 2k{+}1) = \cos(i \cdot \omega_k), \qquad \omega_k = 100^{-2k/d}.
+\]
+O gráfico mostra, para posições $i$ entre $0$ e $12$, as quatro dimensões do vetor $\mathrm{PE}(i)$, identificadas apenas pelas letras A, B, C e D.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=11cm, height=4.2cm,
+    xlabel={posição $i$}, ylabel={valor},
+    xmin=0, xmax=12, ymin=-1.15, ymax=1.15,
+    xtick={0,2,...,12},
+    grid=major, grid style={gray!25},
+    legend style={font=\footnotesize, draw=none, fill=white, at={(1.02,0.5)}, anchor=west},
+    tick label style={font=\footnotesize}, label style={font=\footnotesize},
+]
+    \addplot[very thick, black, dashed, domain=0:12, samples=150] {cos(deg(0.1*x))};
+    \addlegendentry{A}
+    \addplot[thick, black, domain=0:12, samples=150] {sin(deg(x))};
+    \addlegendentry{B}
+    \addplot[very thick, gray, domain=0:12, samples=150] {sin(deg(0.1*x))};
+    \addlegendentry{C}
+    \addplot[thick, gray, densely dotted, domain=0:12, samples=150] {cos(deg(x))};
+    \addlegendentry{D}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+Qual associação entre a dimensão do vetor (0, 1, 2 e 3) e a curva está correta?
+
+Expressões úteis: o período da senoide do par $k$ é $T_k = 2\pi/\omega_k$, e $\sin(0) = 0$, $\cos(0) = 1$.
+
+\begin{multicols}{2}
+\begin{enumerate}[a)]
+    \item 0-D; \quad 1-B; \quad 2-A; \quad 3-C
+    \item 0-B; \quad 1-D; \quad 2-C; \quad 3-A
+    \item 0-C; \quad 1-A; \quad 2-B; \quad 3-D
+    \item 0-A; \quad 1-C; \quad 2-D; \quad 3-B
+    \item 0-B; \quad 1-C; \quad 2-D; \quad 3-A
+    \item 0-D; \quad 1-A; \quad 2-B; \quad 3-C
+    \item 0-B; \quad 1-A; \quad 2-C; \quad 3-D
+    \item 0-C; \quad 1-B; \quad 2-A; \quad 3-D
+\end{enumerate}
+\end{multicols}
+
+\end{enumerate}
+
+%% =============================================================
+%%  Dissertative question  (1 x 1,0 = 1,0 pt)
+%% =============================================================
+\pagebreak
+\section*{Questão Dissertativa (1{,}0 pt)}
+
+\begin{enumerate}[1)]
+\setcounter{enumi}{9}
+
+%% ---------- Q10: DISS-B paper review (fictitious RoPE context extension) ----------
+\item (1{,}0) Você é revisor de um artigo submetido a uma conferência. Leia o trecho abaixo, que descreve o método e os resultados propostos pelos autores.
+
+\begin{center}
+\fbox{\begin{minipage}{0.93\linewidth}
+\setlength{\parskip}{0.4em}
+\textbf{StretchRoPE: extensão de contexto sem \textit{fine-tuning}.}
+
+Partimos de um modelo \textit{decoder-only} com RoPE pré-treinado com $L_\text{train} = 4\,096$ \textit{tokens} e o usamos com até $65\,536$ \textit{tokens}, \textbf{sem nenhum \textit{fine-tuning}}. No RoPE original, a \textit{query} da posição $i$ e a \textit{key} da posição $j$ são rotacionadas, em cada bloco $k$ de duas dimensões, pelos ângulos $i\,\theta_k$ e $j\,\theta_k$. Propomos três modificações:
+
+\textbf{(M1) Compressão logarítmica das posições.} O ângulo do bloco $k$ na posição $i$ passa de $i\,\theta_k$ para $\ln(1+i)\,\theta_k$. Como $\ln(1 + 65\,535) \approx 11{,}1$, todas as posições do contexto longo produzem ângulos dentro da faixa vista no pré-treino.
+
+\textbf{(M2) Rotação apenas das \textit{queries}.} Para reduzir o custo, rotacionamos somente as \textit{queries}; as \textit{keys} entram no KV-cache sem rotação: $\mathrm{score}(i, j) = \tilde{\mathbf{q}}_i\,\mathbf{k}_j^{\top}/\sqrt{d}$.
+
+\textbf{(M3) Compensação de diluição.} Em contextos longos, a \textit{softmax} se distribui por mais \textit{tokens}. Para compensar, multiplicamos a \textit{query} rotacionada por $(1 + i/L_\text{train})$.
+
+\textbf{Resultados.} Perplexidade no conjunto de validação, por comprimento de contexto:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lccc}
+\hline
+ & $4$K & $16$K & $64$K \\\hline
+RoPE original & $12{,}0$ & $85{,}3$ & $> 300$ \\
+StretchRoPE   & \textendash{} & $12{,}4$ & $12{,}1$ \\\hline
+\end{tabular}
+\end{center}
+
+A perplexidade do StretchRoPE em $64$K é igual à do modelo original em $4$K. \textbf{Concluímos que o modelo passa a usar integralmente um contexto de $64$K \textit{tokens}.}
+\end{minipage}}
+\end{center}
+
+Expressões úteis: no RoPE, com vetores linha, um bloco de duas dimensões $\mathbf{u}$ rotacionado pelo ângulo $\varphi$ vira $\mathbf{u}\,\mathbf{R}(\varphi)^{\top}$, com
+\[
+\mathbf{R}(\varphi) = \begin{pmatrix} \cos\varphi & -\sin\varphi \\ \sin\varphi & \phantom{-}\cos\varphi \end{pmatrix}, \qquad \lVert \mathbf{u}\,\mathbf{R}(\varphi)^{\top} \rVert = \lVert \mathbf{u} \rVert,
+\]
+e, no RoPE original, a contribuição do bloco $k$ ao \textit{score} entre a \textit{query} da posição $i$ e a \textit{key} da posição $j$ é
+\[
+\mathrm{score}(i, j) \propto \bigl(\mathbf{q}_i\,\mathbf{R}(i\theta_k)^{\top}\bigr)\bigl(\mathbf{k}_j\,\mathbf{R}(j\theta_k)^{\top}\bigr)^{\top} = \mathbf{q}_i\,\mathbf{R}(i\theta_k)^{\top}\mathbf{R}(j\theta_k)\,\mathbf{k}_j^{\top} = \mathbf{q}_i\,\mathbf{R}\bigl((j - i)\,\theta_k\bigr)\,\mathbf{k}_j^{\top}.
+\]
+
+\begin{enumerate}[a)]
+    \item (0{,}5) Aponte um problema da formulação do método (M1, M2 ou M3) e justifique-o matematicamente, mostrando o efeito sobre o \textit{score} de atenção.
+    \item (0{,}5) A conclusão destacada em negrito é sustentada pelos resultados apresentados? Critique a avaliação experimental e proponha os experimentos que você exigiria dos autores.
+\end{enumerate}
+
+\end{enumerate}
+
+\end{document}
