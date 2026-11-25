@@ -1104,7 +1104,6 @@
       \item \textit{Token} na posição $i$ só pode atender a posições $j \le i$
       \item \textcolor{DarkBlue}{\textbf{O padrão de quais \textit{tokens} podem ser atendidos é, em si, informação posicional}}
       \item Cada posição vê um ``horizonte de histórico'' diferente
-      \item Como a máscara muda suavemente com o comprimento, sequências mais longas não são OOD
     \end{itemize}
 
     \begin{block}{Por que isso não contradiz o início da aula}
@@ -1117,12 +1116,11 @@
     \begin{itemize}
       \item \textcolor{DarkRed}{\textbf{PE absoluto: posições $> L_{\text{train}}$ são \textit{out-of-distribution}}}
       \item \textcolor{DarkRed}{PE relativo (RoPE): frequências calibradas para o comprimento de treino, pode degradar}
-      \item \textcolor{DarkBlue}{\textbf{NoPE: nenhum sinal posicional adicionado $\to$ nada se torna OOD em comprimentos maiores}}
+      \item \textcolor{DarkBlue}{\textbf{NoPE dispensa vetores posicionais novos.}}
       \item O único \textit{inductive bias} posicional é o padrão da máscara, que escala naturalmente
       \item \textcolor{DarkRed}{\textbf{Ressalva: o modelo precisa inferir posição puramente a partir do contexto}}
         \begin{itemize}
           \item Funciona bem para tarefas de linguagem com pistas contextuais ricas
-          \item \textcolor{DarkRed}{Falha em tarefas que exigem posição absoluta (indexação, aritmética)}
         \end{itemize}
     \end{itemize}
   \end{frame}
@@ -1131,7 +1129,7 @@
   \begin{frame}{NoPE: Limitações}
     \begin{itemize}
       \item \textcolor{DarkRed}{\textbf{Depende de máscara causal, não se aplica a modelos \textit{encoder-only} (BERT)}}
-      \item \textcolor{DarkRed}{Não lida com tarefas que exigem posição absoluta}
+      \item A posição absoluta precisa ser inferida.
       \item Convergência mais lenta, o modelo precisa aprender padrões posicionais apenas dos dados
       \item Empiricamente pior que RoPE em alguns \textit{benchmarks} de contexto longo (SCROLLS, LongBench)
       \item Métodos de extensão de contexto para RoPE não se aplicam diretamente
@@ -1160,10 +1158,8 @@
       \begin{column}{0.52\textwidth}
         \begin{itemize}
           \item Cada linha tem padrão de máscara único
-          \item \textbf{Softmax normaliza sobre $i{+}1$ tokens visíveis:} a magnitude \textbf{média} do peso de atenção escala como $\bar\alpha_{ij} \approx \frac{1}{i{+}1}$ \textcolor{DarkBlue}{$\to$ dá ao modelo um sinal indireto de $i$}
+          \item O peso médio sobre as posições visíveis é $\frac{1}{i{+}1}$.
           \item $i{=}0$ vê apenas ele mesmo; $i{=}3$ vê todos os 4
-          \item Esse padrão muda previsivelmente com $L$ $\to$ generaliza para $L > L_{\text{train}}$
-          \item \textcolor{DarkBlue}{Cada camada empilha esse sinal, modelos profundos ganham representação posicional implícita rica}
         \end{itemize}
       \end{column}
     \end{columns}
@@ -1222,7 +1218,6 @@
     \vspace{0.8em}
     \begin{itemize}
       \item O padrão triangular é \textbf{auto-similar}: escala continuamente com $L$
-      \item \textcolor{DarkBlue}{\textbf{Nenhuma quebra de distribuição em $L > L_{\text{train}}$ $\to$ por isso NoPE generaliza}}
       \item Cada linha $i$ permanece única (vê exatamente $i{+}1$ posições passadas), independente de $L$
     \end{itemize}
   \end{frame}
@@ -1242,7 +1237,7 @@
       \textit{Learned Abs.} & Sim & \textit{Input embedding} & Falha (sem novos pos.) & $L \times d$ parâmetros \\
       RoPE           & Não & Rotações de $\mathbf{Q}$, $\mathbf{K}$ & Fraca sem ajuste & Tabela cos/sin \\
       ALiBi          & Não & \textit{Logits} de atenção & Boa (\textit{zero-shot}) & Desprezível \\
-      NoPE           & Não & Nada                     & Boa (apenas máscara)  & Nenhum \\
+      NoPE           & Não & Nada                     & Depende da tarefa    & Nenhum \\
       \bottomrule
     \end{tabular}}
 
@@ -1900,7 +1895,7 @@
       \textit{Learned} PE  & Absoluto     & Matriz de \textit{embeddings} treinável & Nenhuma   & $L \!\times\! d$ parâm. \\
       RoPE                 & Relativo     & Rotacionar $\mathbf{Q}$, $\mathbf{K}$ por $i \cdot \theta_k$ & Fraca sem ajuste & Tabela cos/sin \\
       ALiBi                & Relativo     & \textit{Bias} linear $-m \!\cdot\! |i{-}j|$ & Boa      & Desprezível \\
-      NoPE                 & Rel./Implíc. & Apenas máscara causal             & Boa            & Nenhum \\
+      NoPE                 & Rel./Implíc. & Apenas máscara causal             & Depende da tarefa & Nenhum \\
       PI                   & Extensão     & Escalonamento uniforme            & 32K--100K      & FT baixo \\
       YaRN                 & Extensão     & Escala não-uniforme NTK           & 128K           & FT baixo \\
       LongRoPE             & Extensão     & Escala por dim evoluída           & 2M+            & FT médio \\
