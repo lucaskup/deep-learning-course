@@ -21,7 +21,7 @@
 
 \begin{document}
 
-\paragraph{Instruções:} Cada questão possui exatamente uma alternativa correta.
+\paragraph{Instruções:} Cada questão objetiva possui exatamente uma alternativa correta. A última questão é dissertativa: apresente o raciocínio passo a passo, com as expressões que o justificam.
 
 % ============================================================
 \section*{Questões}
@@ -488,6 +488,54 @@
     \item 1-(iii); \quad 2-(i); \quad 3-(iv); \quad 4-(ii)
 \end{enumerate}
 
+% ------------------------------------------------------------------
+% Q30: Dissertativa (revisão de artigo fictício, extensão de contexto com RoPE)
+% ------------------------------------------------------------------
+\item Você é revisor de um artigo submetido a uma conferência. Leia o trecho abaixo, que descreve o método e os resultados propostos pelos autores.
+
+\begin{center}
+\fbox{\begin{minipage}{0.93\linewidth}
+\setlength{\parskip}{0.4em}
+\textbf{StretchRoPE: extensão de contexto sem \textit{fine-tuning}.}
+
+Partimos de um modelo \textit{decoder-only} com RoPE pré-treinado com $L_\text{train} = 4\,096$ \textit{tokens} e o usamos com até $65\,536$ \textit{tokens}, \textbf{sem nenhum \textit{fine-tuning}}. No RoPE original, a \textit{query} da posição $i$ e a \textit{key} da posição $j$ são rotacionadas, em cada bloco $k$ de duas dimensões, pelos ângulos $i\,\theta_k$ e $j\,\theta_k$. Propomos três modificações:
+
+\textbf{(M1) Compressão logarítmica das posições.} O ângulo do bloco $k$ na posição $i$ passa de $i\,\theta_k$ para $\ln(1+i)\,\theta_k$. Como $\ln(1 + 65\,535) \approx 11{,}1$, todas as posições do contexto longo produzem ângulos dentro da faixa vista no pré-treino.
+
+\textbf{(M2) Rotação apenas das \textit{queries}.} Para reduzir o custo, rotacionamos somente as \textit{queries}; as \textit{keys} entram no KV-cache sem rotação: $\mathrm{score}(i, j) = \tilde{\mathbf{q}}_i\,\mathbf{k}_j^{\top}/\sqrt{d}$.
+
+\textbf{(M3) Compensação de diluição.} Em contextos longos, a \textit{softmax} se distribui por mais \textit{tokens}. Para compensar, multiplicamos a \textit{query} rotacionada por $(1 + i/L_\text{train})$.
+
+\textbf{Resultados.} Perplexidade no conjunto de validação, por comprimento de contexto:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lccc}
+\hline
+ & $4$K & $16$K & $64$K \\\hline
+RoPE original & $12{,}0$ & $85{,}3$ & $> 300$ \\
+StretchRoPE   & \textendash{} & $12{,}4$ & $12{,}1$ \\\hline
+\end{tabular}
+\end{center}
+
+A perplexidade do StretchRoPE em $64$K é igual à do modelo original em $4$K. \textbf{Concluímos que o modelo passa a usar integralmente um contexto de $64$K \textit{tokens}.}
+\end{minipage}}
+\end{center}
+
+Expressões úteis: no RoPE, com vetores linha, um bloco de duas dimensões $\mathbf{u}$ rotacionado pelo ângulo $\varphi$ vira $\mathbf{u}\,\mathbf{R}(\varphi)^{\top}$, com
+\[
+\mathbf{R}(\varphi) = \begin{pmatrix} \cos\varphi & -\sin\varphi \\ \sin\varphi & \phantom{-}\cos\varphi \end{pmatrix}, \qquad \lVert \mathbf{u}\,\mathbf{R}(\varphi)^{\top} \rVert = \lVert \mathbf{u} \rVert,
+\]
+e, no RoPE original, a contribuição do bloco $k$ ao \textit{score} entre a \textit{query} da posição $i$ e a \textit{key} da posição $j$ é
+\[
+\mathrm{score}(i, j) \propto \bigl(\mathbf{q}_i\,\mathbf{R}(i\theta_k)^{\top}\bigr)\bigl(\mathbf{k}_j\,\mathbf{R}(j\theta_k)^{\top}\bigr)^{\top} = \mathbf{q}_i\,\mathbf{R}(i\theta_k)^{\top}\mathbf{R}(j\theta_k)\,\mathbf{k}_j^{\top} = \mathbf{q}_i\,\mathbf{R}\bigl((j - i)\,\theta_k\bigr)\,\mathbf{k}_j^{\top}.
+\]
+
+\begin{enumerate}[a)]
+    \item Para cada modificação (M1, M2 e M3), aponte um problema da formulação e justifique-o matematicamente, mostrando o efeito sobre o \textit{score} de atenção.
+    \item A conclusão destacada em negrito é sustentada pelos resultados apresentados? Critique a avaliação experimental e proponha os experimentos que você exigiria dos autores.
+\end{enumerate}
+
 \end{enumerate}
 
 
@@ -880,6 +928,31 @@ aprendido, ignorando que só o segundo tem parâmetros e limite $L_{\text{max}}$
 troca sinusoidal com RoPE; a opção (f) atribui a penalidade por distância ao
 \textit{PE} aprendido; a opção (h) troca sinusoidal com ALiBi, atribuindo ao primeiro um
 mecanismo interno à atenção.
+% ---
+
+% --- Solução Q30 ---
+\subsection*{XXVIII, Resposta: revisão do StretchRoPE}
+
+O trecho tem problemas de formulação nas três modificações, dois deles em M1, que correspondem à parte (a), e problemas de avaliação, que correspondem à parte (b).
+
+\textbf{(a) Problemas da formulação.}
+
+\textbf{M1 quebra a dependência apenas da posição relativa.} No RoPE original, $\mathbf{R}(i\theta_k)^{\top}\mathbf{R}(j\theta_k) = \mathbf{R}\bigl((j - i)\theta_k\bigr)$: o \textit{score} depende só de $j - i$. Com M1, o ângulo efetivo passa a ser $\bigl(\ln(1+j) - \ln(1+i)\bigr)\theta_k = \ln\frac{1+j}{1+i}\,\theta_k$, que depende das posições absolutas. O mesmo deslocamento de $1$ \textit{token} vale $\ln 2\,\theta_k \approx 0{,}69\,\theta_k$ entre as posições $0$ e $1$, e $\ln\frac{60\,001}{60\,000}\,\theta_k \approx 1{,}7 \cdot 10^{-5}\,\theta_k$ perto da posição $60\,000$: no fim do contexto, vizinhos ficam praticamente indistinguíveis, mesmo nos blocos rápidos, e a resolução local se perde. Além disso, como não há \textit{fine-tuning}, M1 altera o ângulo de \textbf{todas} as posições $i > 0$, inclusive dentro dos $4\,096$ \textit{tokens} de treino (por exemplo, $i = 100$ passa de $100\,\theta_k$ para $4{,}6\,\theta_k$). Os pesos foram aprendidos com outra geometria, então o modelo deve piorar até em contextos curtos; a ausência do resultado em $4$K na tabela é coerente com isso.
+
+\textbf{M2 elimina a informação relativa.} Sem rotacionar a \textit{key}, $\tilde{\mathbf{q}}_i\,\mathbf{k}_j^{\top} = \mathbf{q}_i\,\mathbf{R}(\varphi_i)^{\top}\mathbf{k}_j^{\top}$ depende apenas da posição $i$ da \textit{query}. O fator $\mathbf{R}(\varphi_i)^{\top}$ é o mesmo para todas as \textit{keys} $j$, então nenhuma \textit{key} carrega sua posição, e a atenção sobre $j$ não distingue \textit{tokens} próximos de distantes. A posição relativa deixa de existir; restaria apenas a informação implícita da máscara causal, como no NoPE, e com um modelo treinado para outra coisa.
+
+\textbf{M3 quebra a preservação de norma e satura a \textit{softmax}.} A rotação preserva a norma, mas o fator $(1 + i/L_\text{train})$ chega a $1 + 65\,535/4\,096 \approx 17$ na última posição: todos os \textit{scores} dessa \textit{query} são multiplicados por $\approx 17$, o que equivale a dividir a temperatura da \textit{softmax} por $17$. A distribuição fica quase \textit{one-hot}, com o mesmo problema que a divisão por $\sqrt{d}$ evita (\textit{softmax} saturada e gradientes pequenos), e o efeito depende da posição absoluta da \textit{query}. O argumento de ``diluição'' também não justifica um fator linear em $i$.
+
+
+\textbf{(b) Avaliação experimental.}
+
+A conclusão não é sustentada. A perplexidade é uma média sobre todos os \textit{tokens}, e a maior parte deles é prevista a partir do contexto local; um modelo pode ter perplexidade baixa em $64$K ignorando os primeiros $60$K \textit{tokens}. Perplexidade estável mostra que o modelo não colapsa, mas não mostra que ele \textbf{usa} o contexto distante. Além disso:
+\begin{itemize}
+    \item falta o resultado do StretchRoPE em $4$K, necessário para verificar se o método degrada contextos curtos (o que M1 prevê);
+    \item a única comparação é com o RoPE sem ajuste, que extrapola mal por construção; faltam \textit{baselines} de extensão de contexto como \textit{Position Interpolation} e YaRN;
+    \item não há ablação de M1, M2 e M3, então não se sabe qual modificação produz o efeito.
+\end{itemize}
+Experimentos a exigir: tarefas de recuperação de longo alcance, como \textit{needle in a haystack} variando o comprimento do contexto e a profundidade da informação, e QA multi-documento variando a posição do documento relevante (\textit{lost in the middle}); a tabela completa de perplexidade incluindo $4$K; comparação com PI e YaRN; e ablação das três modificações.
 % ---
 
 % ============================================================

@@ -403,49 +403,56 @@ Expressões úteis: o período da senoide do par $k$ é $T_k = 2\pi/\omega_k$, e
 \begin{enumerate}[1)]
 \setcounter{enumi}{9}
 
-%% ---------- Q10: DISS-B paper review (fictitious RoPE context extension) ----------
+%% ---------- Q10: DISS-B paper review (fictitious new PE, LitePE) ----------
 \item (1{,}0) Você é revisor de um artigo submetido a uma conferência. Leia o trecho abaixo, que descreve o método e os resultados propostos pelos autores.
 
 \begin{center}
 \fbox{\begin{minipage}{0.93\linewidth}
 \setlength{\parskip}{0.4em}
-\textbf{StretchRoPE: extensão de contexto sem \textit{fine-tuning}.}
+\textbf{LitePE: um \textit{positional encoding} relativo de baixo custo.}
 
-Partimos de um modelo \textit{decoder-only} com RoPE pré-treinado com $L_\text{train} = 4\,096$ \textit{tokens} e o usamos com até $65\,536$ \textit{tokens}, \textbf{sem nenhum \textit{fine-tuning}}. No RoPE original, a \textit{query} da posição $i$ e a \textit{key} da posição $j$ são rotacionadas, em cada bloco $k$ de duas dimensões, pelos ângulos $i\,\theta_k$ e $j\,\theta_k$. Propomos três modificações:
+Propomos o LitePE, um \textit{positional encoding} para modelos \textit{decoder-only} aplicado dentro da atenção, entre a \textit{query} da posição $i$ e a \textit{key} da posição $j \le i$. O método tem três componentes:
 
-\textbf{(M1) Compressão logarítmica das posições.} O ângulo do bloco $k$ na posição $i$ passa de $i\,\theta_k$ para $\ln(1+i)\,\theta_k$. Como $\ln(1 + 65\,535) \approx 11{,}1$, todas as posições do contexto longo produzem ângulos dentro da faixa vista no pré-treino.
+\textbf{(C1) Rotação de frequência única.} Como no RoPE, rotacionamos a \textit{query} e a \textit{key}, em cada bloco de duas dimensões, pelos ângulos $i\,\theta$ e $j\,\theta$. O RoPE usa uma frequência por bloco, $\theta_k = 10000^{-2k/d}$; nós usamos a mesma frequência $\theta = \pi/32$ em todos os blocos, o que dispensa a tabela de frequências.
 
-\textbf{(M2) Rotação apenas das \textit{queries}.} Para reduzir o custo, rotacionamos somente as \textit{queries}; as \textit{keys} entram no KV-cache sem rotação: $\mathrm{score}(i, j) = \tilde{\mathbf{q}}_i\,\mathbf{k}_j^{\top}/\sqrt{d}$.
+\textbf{(C2) Atenuação por distância.} Para que \textit{tokens} distantes pesem menos na atenção, multiplicamos o \textit{score} pelo fator $1/(1 + i - j)$.
 
-\textbf{(M3) Compensação de diluição.} Em contextos longos, a \textit{softmax} se distribui por mais \textit{tokens}. Para compensar, multiplicamos a \textit{query} rotacionada por $(1 + i/L_\text{train})$.
+\textbf{(C3) Viés de posição absoluta.} Para que o modelo também conheça a posição absoluta, somamos ao \textit{score} um escalar treinável $b_i$, um para cada posição $i$ da \textit{query}.
 
-\textbf{Resultados.} Perplexidade no conjunto de validação, por comprimento de contexto:
+Com $\tilde{\mathbf{q}}_i$ e $\tilde{\mathbf{k}}_j$ rotacionados por C1, o \textit{score} do LitePE é
+\[
+\mathrm{score}(i, j) = \frac{1}{1 + i - j}\cdot\frac{\tilde{\mathbf{q}}_i\,\tilde{\mathbf{k}}_j^{\top}}{\sqrt{d}} + b_i .
+\]
+
+\textbf{Resultados.} Treinamos modelos \textit{decoder-only} de $12$ camadas com contexto de $1\,024$ \textit{tokens}, uma vez cada. O valor de $\theta$ do LitePE foi escolhido entre dez candidatos pela menor perplexidade no conjunto de validação. Perplexidade nesse mesmo conjunto:
 
 \begin{center}
 \renewcommand{\arraystretch}{1.2}
-\begin{tabular}{lccc}
+\begin{tabular}{lcc}
 \hline
- & $4$K & $16$K & $64$K \\\hline
-RoPE original & $12{,}0$ & $85{,}3$ & $> 300$ \\
-StretchRoPE   & \textendash{} & $12{,}4$ & $12{,}1$ \\\hline
+ & Passos de treino & Perplexidade \\\hline
+PE sinusoidal & $100$K & $21{,}4$ \\
+RoPE          & $100$K & $18{,}9$ \\
+LitePE        & $150$K & $18{,}7$ \\\hline
 \end{tabular}
 \end{center}
 
-A perplexidade do StretchRoPE em $64$K é igual à do modelo original em $4$K. \textbf{Concluímos que o modelo passa a usar integralmente um contexto de $64$K \textit{tokens}.}
+\textbf{Concluímos que o LitePE é um \textit{positional encoding} superior ao RoPE.}
 \end{minipage}}
 \end{center}
 
 Expressões úteis: no RoPE, com vetores linha, um bloco de duas dimensões $\mathbf{u}$ rotacionado pelo ângulo $\varphi$ vira $\mathbf{u}\,\mathbf{R}(\varphi)^{\top}$, com
 \[
-\mathbf{R}(\varphi) = \begin{pmatrix} \cos\varphi & -\sin\varphi \\ \sin\varphi & \phantom{-}\cos\varphi \end{pmatrix}, \qquad \lVert \mathbf{u}\,\mathbf{R}(\varphi)^{\top} \rVert = \lVert \mathbf{u} \rVert,
+\mathbf{R}(\varphi) = \begin{pmatrix} \cos\varphi & -\sin\varphi \\ \sin\varphi & \phantom{-}\cos\varphi \end{pmatrix}, \qquad
+\bigl(\mathbf{q}_i\,\mathbf{R}(i\theta)^{\top}\bigr)\bigl(\mathbf{k}_j\,\mathbf{R}(j\theta)^{\top}\bigr)^{\top} = \mathbf{q}_i\,\mathbf{R}\bigl((j - i)\,\theta\bigr)\,\mathbf{k}_j^{\top},
 \]
-e, no RoPE original, a contribuição do bloco $k$ ao \textit{score} entre a \textit{query} da posição $i$ e a \textit{key} da posição $j$ é
+e o peso de atenção da \textit{query} $i$ sobre a \textit{key} $j$, com máscara causal, é
 \[
-\mathrm{score}(i, j) \propto \bigl(\mathbf{q}_i\,\mathbf{R}(i\theta_k)^{\top}\bigr)\bigl(\mathbf{k}_j\,\mathbf{R}(j\theta_k)^{\top}\bigr)^{\top} = \mathbf{q}_i\,\mathbf{R}(i\theta_k)^{\top}\mathbf{R}(j\theta_k)\,\mathbf{k}_j^{\top} = \mathbf{q}_i\,\mathbf{R}\bigl((j - i)\,\theta_k\bigr)\,\mathbf{k}_j^{\top}.
+\alpha_{ij} = \frac{\exp\bigl(\mathrm{score}(i, j)\bigr)}{\sum_{l \le i} \exp\bigl(\mathrm{score}(i, l)\bigr)}.
 \]
 
 \begin{enumerate}[a)]
-    \item (0{,}5) Aponte um problema da formulação do método (M1, M2 ou M3) e justifique-o matematicamente, mostrando o efeito sobre o \textit{score} de atenção.
+    \item (0{,}5) Aponte um problema da formulação do método (C1, C2 ou C3) e justifique-o matematicamente, mostrando o efeito sobre o \textit{score} ou sobre os pesos de atenção.
     \item (0{,}5) A conclusão destacada em negrito é sustentada pelos resultados apresentados? Critique a avaliação experimental e proponha os experimentos que você exigiria dos autores.
 \end{enumerate}
 
