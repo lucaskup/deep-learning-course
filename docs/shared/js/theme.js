@@ -50,7 +50,7 @@
   })();
 
   /* Seletor de paleta: par de botões de texto acrescentado ao rodapé.
-     Dracula é o padrão (sem atributo); Omarchy grava data-palette. */
+     Omarchy é a paleta padrão. */
   (function initPalette() {
     var footer = document.querySelector('footer');
     if (!footer) return;
