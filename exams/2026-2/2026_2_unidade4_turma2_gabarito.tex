@@ -39,10 +39,10 @@ Prof. Lucas S. Kupssinskü
 
 \textbf{Quadro de respostas:}
 \begin{center}
-\begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+\begin{tabular}{|c|c|c|c|c|c|c|c|}
 \hline
-1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\\hline
-b & d & g & f & a & c & h & e & b \\\hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\\hline
+b & d & f & e & a & f & c & b \\\hline
 \end{tabular}
 \end{center}
 
@@ -63,9 +63,7 @@ Como $a_2 = a_3$ e os pesos somam $1$, a primeira coordenada vale $a_1 + 2a_3 = 
 \textbf{(c)} divide por $d = 4$ em vez de $\sqrt{d}$: \textit{scores} $[0{,}5;\, 0;\, 0]$, $a_2 \approx 0{,}274$.
 \textbf{(d)} divide por $\sqrt{d_v} = \sqrt{2}$, usando a dimensão dos \textit{values}: $a_2 \approx 0{,}164$.
 \textbf{(e)} usa pesos uniformes ($1/3$ cada), ignorando os \textit{scores}.
-\textbf{(f)} copia só o \textit{value} da \textit{key} mais parecida (argmax), uma atenção ``dura''.
-\textbf{(g)} troca o sinal dos \textit{scores}, tratando o produto escalar como distância: $a_2 \approx 0{,}422$.
-\textbf{(h)} usa $\exp(\mathrm{score})$ sem dividir pela soma: $e\,[1,0] + [0,2] + [2,0] = [4{,}72;\, 2]$, os pesos não somam $1$.
+\textbf{(f)} troca o sinal dos \textit{scores}, tratando o produto escalar como distância: $a_2 \approx 0{,}422$.
 
 \subsection*{Questão 2 \textemdash{} Resposta: (d)}
 \textbf{A} é a \textit{self-attention} do \textit{encoder}: \textit{queries}, \textit{keys} e \textit{values} vêm dos $4$ \textit{tokens} da origem, logo a matriz de pesos é $4 \times 4$. O \textit{encoder} lê a origem inteira, que já é conhecida, e não usa máscara.
@@ -78,10 +76,8 @@ Como $a_2 = a_3$ e os pesos somam $1$, a primeira coordenada vale $a_1 + 2a_3 = 
 \textbf{(b)} e \textbf{(e)} aplicam máscara causal à \textit{cross-attention}, como se a origem fosse gerada junto com o alvo; (e) ainda remove a máscara de B.
 \textbf{(c)} mascara a \textit{self-attention} do \textit{encoder}, que lê uma origem totalmente conhecida.
 \textbf{(f)} remove a máscara de B, o que deixaria o \textit{decoder} copiar o próximo \textit{token} no treino.
-\textbf{(g)} supõe que as duas sequências foram preenchidas até o mesmo comprimento, o que o enunciado não diz.
-\textbf{(h)} trata a \textit{cross-attention} como atenção sobre a concatenação das duas sequências ($4 + 5 = 9$).
 
-\subsection*{Questão 3 \textemdash{} Resposta: (g)}
+\subsection*{Questão 3 \textemdash{} Resposta: (f)}
 Uma perda de validação próxima de zero significa que o modelo atribui probabilidade quase $1$ ao \textit{token} correto em praticamente toda posição, o que nenhum tradutor legítimo consegue. Sem a máscara causal, a posição $t$ da entrada do \textit{decoder} atende à posição $t+1$, que contém exatamente o \textit{token} que ela deve prever: o modelo aprende a copiar. Com \textit{teacher forcing} a cópia funciona no treino e na validação; na geração autorregressiva os \textit{tokens} futuros não existem, e a estratégia aprendida não serve.
 
 \textbf{(a)} Taxa de aprendizado alta produz perda oscilante ou divergente, e as curvas descem de forma suave.
@@ -89,41 +85,26 @@ Uma perda de validação próxima de zero significa que o modelo atribui probabi
 \textbf{(c)} Sem PE no \textit{encoder} a tradução perde a ordem da origem, o que eleva a perda; não a leva a zero.
 \textbf{(d)} Sem $\sqrt{d}$, a \textit{softmax} satura e o gradiente encolhe, o que deixa o treino lento, sem perda quase nula.
 \textbf{(e)} Sem LayerNorm o treino tende a ficar instável, o que também é incompatível com curvas suaves até zero.
-\textbf{(f)} Vocabulário pequeno alonga as sequências, mas não permite prever cada \textit{token} com certeza.
-\textbf{(h)} Gradiente que desaparece nos primeiros blocos impede a perda de cair, em vez de levá-la a zero.
 
-\subsection*{Questão 4 \textemdash{} Resposta: (f)}
+\subsection*{Questão 4 \textemdash{} Resposta: (e)}
 \textbf{I é correta.} A saída da posição $2$ é $\sum_j a_j \mathbf{v}_j$, com pesos que dependem só de $\mathbf{q}_2$ e das \textit{keys}. Trocar os \textit{tokens} 1 e 3 de lugar mantém o mesmo conjunto de pares (\textit{key}, \textit{value}) visível à posição 2, e a soma não depende da ordem das parcelas. É a equivariância a permutações da \textit{self-attention}.
 
 \textbf{II é incorreta.} Com a máscara causal, a posição $2$ vê apenas as posições $1$ e $2$. Antes da troca ela atende a $\{\mathbf{x}_1, \mathbf{x}_2\}$; depois, a $\{\mathbf{x}_3, \mathbf{x}_2\}$. O conjunto visível muda, e a saída muda. A máscara quebra a simetria, e por isso ela funciona como informação posicional implícita (a ideia por trás do NoPE).
 
 \textbf{III é correta.} As duas frases contêm os mesmos \textit{tokens} (\texttt{o}, \texttt{o}, \texttt{cão}, \texttt{mordeu}, \texttt{homem}), apenas permutados. Cada sub-bloco do \textit{encoder} é equivariante a permutações: a \textit{self-attention} pela razão de I, e a FFN, a LayerNorm e a soma residual porque agem em cada posição separadamente. A composição de blocos equivariantes é equivariante; logo, sem PE, o vetor final de \texttt{cão} é o mesmo nas duas frases, só muda de linha.
 
-\textbf{(a)} descarta III. \textbf{(b)}, \textbf{(d)}, \textbf{(e)} e \textbf{(g)} aceitam II, ignorando que a máscara causal torna o conjunto visível dependente da ordem. \textbf{(c)} descarta I, embora III dependa da mesma propriedade aplicada camada a camada. \textbf{(h)} descarta I e III.
+\textbf{(a)} descarta III. \textbf{(b)} descarta I, embora III dependa da mesma propriedade aplicada camada a camada. \textbf{(c)}, \textbf{(d)} e \textbf{(f)} aceitam II, ignorando que a máscara causal torna o conjunto visível dependente da ordem.
 
 \subsection*{Questão 5 \textemdash{} Resposta: (a)}
 Com $H$ cabeças, cada uma tem $\mathbf{W}_Q^i, \mathbf{W}_K^i, \mathbf{W}_V^i \in \mathbb{R}^{512 \times 64}$, e pode aprender sua própria noção de similaridade (uma cabeça liga pronomes a referentes, outra verbos a sujeitos). O total das projeções é $3 \cdot 8 \cdot 512 \cdot 64 = 3 \cdot 512 \cdot 512$, igual ao de uma cabeça única de dimensão $512$.
 
-\textbf{(b)} Toda cabeça atende à sequência inteira; a divisão é na dimensão dos vetores, não nos \textit{tokens}.
-\textbf{(c)} Cada cabeça calcula uma matriz $m \times m$ completa; o custo de atenção não cai.
-\textbf{(d)} As matrizes são $512 \times 64$, pois cada cabeça projeta a entrada de dimensão $512$; o total de parâmetros não diminui.
-\textbf{(e)} Todas as cabeças recebem as mesmas entradas, sem nenhum deslocamento de posição; a ordem continua dependendo do PE.
-\textbf{(f)} A concatenação seguida de $\mathbf{W}_O$ combina as representações das cabeças em um único vetor; não há média de previsões de modelos independentes.
-\textbf{(g)} O fator de escala continua presente em cada cabeça, com $\sqrt{d} = \sqrt{64}$, em que $d$ é a dimensão por cabeça.
-\textbf{(h)} A máscara de um bloco é a mesma para todas as cabeças; \textit{encoder} e \textit{decoder} usam blocos distintos.
+\textbf{(b)} Cada cabeça calcula uma matriz $m \times m$ completa; o custo de atenção não cai.
+\textbf{(c)} As matrizes são $512 \times 64$, pois cada cabeça projeta a entrada de dimensão $512$; o total de parâmetros não diminui.
+\textbf{(d)} Todas as cabeças recebem as mesmas entradas, sem nenhum deslocamento de posição; a ordem continua dependendo do PE.
+\textbf{(e)} A concatenação seguida de $\mathbf{W}_O$ combina as representações das cabeças em um único vetor; não há média de previsões de modelos independentes.
+\textbf{(f)} O fator de escala continua presente em cada cabeça, com $\sqrt{d} = \sqrt{64}$, em que $d$ é a dimensão por cabeça.
 
-\subsection*{Questão 6 \textemdash{} Resposta: (c)}
-A ordem é V (projeções por cabeça) $\to$ III (\textit{scores} escalados) $\to$ I (máscara) $\to$ VI (\textit{softmax}) $\to$ IV (soma ponderada dos \textit{values}) $\to$ II (concatenar) $\to$ VII ($\mathbf{W}_O$).
-
-\textbf{(a)} aplica a máscara depois da \textit{softmax}: as linhas deixam de somar $1$ e somar $-\infty$ aos pesos produz valores sem sentido.
-\textbf{(b)} concatena antes de multiplicar por $\mathbf{V}$: as cabeças ainda não produziram saída.
-\textbf{(d)} aplica $\mathbf{W}_O$ antes de concatenar; $\mathbf{W}_O \in \mathbb{R}^{Hd \times D}$ age sobre o vetor concatenado de dimensão $H \cdot d$.
-\textbf{(e)} soma a máscara antes de os \textit{scores} existirem.
-\textbf{(f)} calcula $\mathbf{Q}\mathbf{K}^{\top}$ antes de projetar $\mathbf{X}$ em $\mathbf{Q}$ e $\mathbf{K}$.
-\textbf{(g)} multiplica por $\mathbf{V}$ antes da \textit{softmax}, usando \textit{scores} com $-\infty$ como pesos.
-\textbf{(h)} concatena as projeções antes da atenção, misturando as cabeças antes que cada uma calcule seus pesos.
-
-\subsection*{Questão 7 \textemdash{} Resposta: (h)}
+\subsection*{Questão 6 \textemdash{} Resposta: (f)}
 A cada \textit{merge}, o BPE conta os pares adjacentes ponderados pela frequência das palavras, funde o mais frequente e \textbf{reconta} os pares sobre o corpus já atualizado.
 
 \textbf{Merge 1.} Divisões iniciais: \texttt{a\,m\,a\,\_} ($\times 6$), \texttt{c\,a\,m\,a\,\_} ($\times 3$), \texttt{m\,a\,m\,a\,\_} ($\times 2$). Em \texttt{mama\_} o par \texttt{(m,a)} ocorre duas vezes.
@@ -138,23 +119,20 @@ Funde \texttt{(m,a)} $\to$ \texttt{ma}: \texttt{a\,ma\,\_}, \texttt{c\,a\,ma\,\_
 
 Não há empates em nenhum passo. Em \texttt{mama\_}, o \texttt{a} que precede \texttt{ma\_} já foi absorvido por \texttt{ma} no \textit{merge} 1, por isso o \textit{merge} 3 não se aplica a essa palavra.
 
-\textbf{(a)} e \textbf{(e)} começam por \texttt{(a,m)}: ignorando a segunda ocorrência de \texttt{(m,a)} em \texttt{mama\_}, \texttt{(m,a)} ficaria com $11$, empatado com \texttt{(a,m)} e \texttt{(a,\_)}. Seguem com \texttt{(am,a)} e \texttt{(ama,\_)}, e (e) para no segundo \textit{merge}.
-\textbf{(b)} trata o BPE como tokenização por palavra, como se cada palavra do corpus virasse um \textit{token}; com $3$ \textit{merges} o vocabulário ganha só $3$ símbolos.
-\textbf{(c)} executa só os dois primeiros \textit{merges}.
-\textbf{(d)} executa só o primeiro \textit{merge}.
-\textbf{(f)} exige um quarto \textit{merge} e a ordem errada: funde \texttt{(c,a)}, de contagem $3$, antes de \texttt{(a,ma\_)}, de contagem $9$, e por isso \texttt{cama\_} fica \texttt{ca}$\cdot$\texttt{ma\_}.
-\textbf{(g)} começa por \texttt{(a,m)}, como (a), escolhe \texttt{(a,\_)} no empate do segundo \textit{merge} (ambos com $11$) e para antes do terceiro; com o terceiro \textit{merge}, \texttt{(am,a\_)}, chegaria à mesma segmentação de (a).
+\textbf{(a)} e \textbf{(d)} começam por \texttt{(a,m)}: ignorando a segunda ocorrência de \texttt{(m,a)} em \texttt{mama\_}, \texttt{(m,a)} ficaria com $11$, empatado com \texttt{(a,m)} e \texttt{(a,\_)}. Seguem com \texttt{(am,a)} e \texttt{(ama,\_)}, e (d) para no segundo \textit{merge}.
+\textbf{(b)} executa só os dois primeiros \textit{merges}.
+\textbf{(c)} executa só o primeiro \textit{merge}.
+\textbf{(e)} exige um quarto \textit{merge} e a ordem errada: funde \texttt{(c,a)}, de contagem $3$, antes de \texttt{(a,ma\_)}, de contagem $9$, e por isso \texttt{cama\_} fica \texttt{ca}$\cdot$\texttt{ma\_}.
 
-\subsection*{Questão 8 \textemdash{} Resposta: (e)}
+\subsection*{Questão 7 \textemdash{} Resposta: (c)}
 O WordPiece aplica \textit{longest-match-first} guloso da esquerda para a direita, sem voltar atrás. A partir do início de \texttt{incrivel}, o maior prefixo no vocabulário é \texttt{inc} (não há \textit{token} \texttt{incr}\ldots). O restante, \texttt{rivel}, precisaria começar com um \textit{token} de continuação \texttt{\#\#r}\ldots, e não há nenhum. Quando a varredura não cobre a palavra, a palavra \textbf{inteira} vira \texttt{[UNK]}.
 
 \textbf{(a)} e \textbf{(b)} são segmentações válidas com o vocabulário, mas exigiriam escolher \texttt{in} em vez do prefixo mais longo \texttt{inc}; o algoritmo não faz essa busca.
-\textbf{(c)} e \textbf{(d)} trocam por \texttt{[UNK]} apenas o trecho não coberto; no WordPiece o \texttt{[UNK]} substitui a palavra toda. (d) ainda parte de \texttt{in}, que não é o maior prefixo.
-\textbf{(f)} pula o caractere \texttt{r}: a segmentação não reconstrói a palavra.
-\textbf{(g)} supõe uma decomposição em caracteres, como o \textit{byte-level} BPE faz com bytes; o WordPiece não tem esse recurso.
-\textbf{(h)} usa o \texttt{c} duas vezes (\texttt{inc} e \texttt{\#\#cri}), cobrindo mais caracteres do que a palavra tem.
+\textbf{(d)} troca por \texttt{[UNK]} apenas o trecho não coberto; no WordPiece o \texttt{[UNK]} substitui a palavra toda.
+\textbf{(e)} pula o caractere \texttt{r}: a segmentação não reconstrói a palavra.
+\textbf{(f)} supõe uma decomposição em caracteres, como o \textit{byte-level} BPE faz com bytes; o WordPiece não tem esse recurso.
 
-\subsection*{Questão 9 \textemdash{} Resposta: (b)}
+\subsection*{Questão 8 \textemdash{} Resposta: (b)}
 Com $d = 4$ há dois pares: $k = 0$ com $\omega_0 = 100^{0} = 1$ (dimensões 0 e 1) e $k = 1$ com $\omega_1 = 100^{-2/4} = 0{,}1$ (dimensões 2 e 3). As dimensões pares usam seno (valem $0$ em $i = 0$) e as ímpares, cosseno (valem $1$ em $i = 0$).
 
 \begin{itemize}
@@ -169,19 +147,17 @@ Com $d = 4$ há dois pares: $k = 0$ com $\omega_0 = 100^{0} = 1$ (dimensões 0 e
 \textbf{(d)} troca seno/cosseno e as frequências ao mesmo tempo.
 \textbf{(e)} supõe que as dimensões $0$ e $1$ são os senos (rápido e lento) e $2$ e $3$ os cossenos.
 \textbf{(f)} supõe cossenos nas dimensões $0$ e $1$ e senos nas dimensões $2$ e $3$.
-\textbf{(g)} mistura frequências dentro dos pares (seno rápido com cosseno lento nas dimensões 0 e 1); seno e cosseno de um par compartilham $\omega_k$.
-\textbf{(h)} põe os dois senos nas dimensões 0 e 1 e os dois cossenos nas dimensões 2 e 3, com a frequência lenta antes da rápida em cada metade.
 
 %% =============================================================
 %%  Dissertative question
 %% =============================================================
 \section*{Questão Dissertativa}
 
-\subsection*{Questão 10}
+\subsection*{Questão 9}
 
 O trecho tem um problema de formulação em cada componente, que corresponde à parte (a), e problemas de avaliação, que correspondem à parte (b). Para a parte (a), basta \textbf{um} problema corretamente justificado; os demais servem de referência para a correção.
 
-\textbf{(a) Problemas da formulação (0{,}5).}
+\textbf{(a) Problemas da formulação (1{,}0).}
 
 \textbf{C1 torna o \textit{score} periódico no deslocamento.} Com a mesma frequência em todos os blocos, a parte rotacionada do \textit{score} é $\mathbf{q}_i\,\mathbf{R}\bigl((j - i)\theta\bigr)\,\mathbf{k}_j^{\top}$ com um único ângulo $(j - i)\theta$. Como $\mathbf{R}(\varphi + 2\pi) = \mathbf{R}(\varphi)$, a rotação se repete a cada $2\pi/\theta = 64$ \textit{tokens}: os deslocamentos $1$, $65$, $129$, \dots{} produzem exatamente a mesma matriz em todos os blocos, e em um contexto de $1\,024$ \textit{tokens} cada rotação aparece $16$ vezes. A rotação deixa de identificar a distância. No RoPE, cada bloco tem um período diferente, de $2\pi \approx 6$ \textit{tokens} no bloco mais rápido a cerca de $2\pi \cdot 10\,000$ \textit{tokens} no mais lento, e o conjunto dos ângulos identifica o deslocamento em toda a faixa, como os ponteiros de um relógio. O fator de C2 diferencia a escala dos \textit{scores} de $1$ e $65$, mas é o mesmo para qualquer conteúdo; a interação entre conteúdo e deslocamento, que está na rotação, continua idêntica.
 
@@ -193,9 +169,9 @@ O trecho tem um problema de formulação em cada componente, que corresponde à 
 \]
 Os pesos de atenção, a saída do bloco e a perda não dependem de $b_i$; o gradiente em relação a $b_i$ é zero e o parâmetro fica no valor inicial. Nenhuma informação de posição absoluta chega ao modelo. Um viés que carregasse posição precisaria variar com $j$, e uma tabela indexada pela posição absoluta ainda teria o limite $L_\text{max}$ do PE absoluto aprendido.
 
-\textit{Critério:} $0{,}5$ para um problema identificado com a justificativa no \textit{score} ou nos pesos (periodicidade de $64$ \textit{tokens}, \textit{logits} distantes levados a $0$ com peso $1$, ou cancelamento de $b_i$ na \textit{softmax}); $0$ para uma crítica genérica sem esse efeito.
+\textit{Critério:} $1{,}0$ para um problema identificado com a justificativa no \textit{score} ou nos pesos (periodicidade de $64$ \textit{tokens}, \textit{logits} distantes levados a $0$ com peso $1$, ou cancelamento de $b_i$ na \textit{softmax}); $0$ para uma crítica genérica sem esse efeito.
 
-\textbf{(b) Avaliação experimental (0{,}5).}
+\textbf{(b) Avaliação experimental (1{,}0).}
 
 A conclusão não é sustentada. A diferença entre LitePE e RoPE é de $0{,}2$ ponto de perplexidade (cerca de $1\,\%$) e a comparação tem três falhas que, cada uma, bastam para explicá-la:
 \begin{itemize}
@@ -207,7 +183,7 @@ Além disso, não há ablação de C1, C2 e C3 (a análise da parte (a) prevê q
 
 Experimentos a exigir: todos os métodos com o mesmo número de passos e o mesmo orçamento de busca de hiperparâmetros; várias sementes, com média e desvio padrão; resultado em um conjunto de teste separado; ablação dos três componentes; avaliação em comprimentos maiores que $1\,024$ e em tarefas de recuperação de longo alcance, como \textit{needle in a haystack}; comparação com ALiBi.
 
-\textit{Critério:} $0{,}5$ para quem aponta pelo menos uma falha que invalida a comparação (orçamento de treino desigual, execução única com diferença pequena, seleção de $\theta$ no conjunto reportado, ausência de ablação ou avaliação em um único comprimento) \textbf{e} propõe o experimento que a corrige.
+\textit{Critério:} $1{,}0$ para quem aponta pelo menos uma falha que invalida a comparação (orçamento de treino desigual, execução única com diferença pequena, seleção de $\theta$ no conjunto reportado, ausência de ablação ou avaliação em um único comprimento) \textbf{e} propõe o experimento que a corrige.
 
 \color{black}
 

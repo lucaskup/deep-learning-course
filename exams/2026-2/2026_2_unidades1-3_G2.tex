@@ -48,16 +48,16 @@ Nome: \rule{12cm}{0.4pt}
 %% =============================================================
 \textbf{Quadro de respostas (questões objetivas):}\par\vspace{0.3em}
 \begin{center}
-\begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+\begin{tabular}{|c|c|c|c|c|c|c|}
 \hline
-\textbf{Questão} & \textbf{a} & \textbf{b} & \textbf{c} & \textbf{d} & \textbf{e} & \textbf{f} & \textbf{g} & \textbf{h} \\\hline
-1 & & & & & & & & \\\hline
-2 & & & & & & & & \\\hline
-3 & & & & & & & & \\\hline
-4 & & & & & & & & \\\hline
-5 & & & & & & & & \\\hline
-6 & & & & & & & & \\\hline
-7 & & & & & & & & \\\hline
+\textbf{Questão} & \textbf{a} & \textbf{b} & \textbf{c} & \textbf{d} & \textbf{e} & \textbf{f} \\\hline
+1 & & & & & & \\\hline
+2 & & & & & & \\\hline
+3 & & & & & & \\\hline
+4 & & & & & & \\\hline
+5 & & & & & & \\\hline
+6 & & & & & & \\\hline
+7 & & & & & & \\\hline
 \end{tabular}
 \end{center}
 
@@ -89,20 +89,41 @@ Qual o vetor de pesos $\boldsymbol{\theta}$ ao final dessa passagem?
 
 \begin{multicols}{2}
 \begin{enumerate}[a)]
+    \item $\boldsymbol{\theta} = (-1;\ 1;\ -3)$
     \item $\boldsymbol{\theta} = (-2;\ 2;\ -2)$
     \item $\boldsymbol{\theta} = (0;\ 2;\ 0)$
-    \item $\boldsymbol{\theta} = (2;\ 3;\ 6)$
     \item $\boldsymbol{\theta} = (0;\ 1;\ -3)$
-    \item $\boldsymbol{\theta} = (-1;\ 0;\ -1)$
     \item $\boldsymbol{\theta} = (-2;\ -1;\ -4)$
     \item $\boldsymbol{\theta} = (1;\ 1;\ -3)$
-    \item $\boldsymbol{\theta} = (-1;\ 1;\ -3)$
 \end{enumerate}
 \end{multicols}
 
 \pagebreak
 %% ---------- Q2 (U1): OBJ-C scenario diagnostic — vanishing gradient in a deep sigmoid MLP ----------
-\item (1{,}0) Um MLP com $8$ camadas ocultas de ativação sigmoide, com pesos inicializados por Xavier, é treinado com SGD. Depois de muitas épocas a \textit{loss} de treino quase não diminui. Ao medir a norma do gradiente da \textit{loss} em relação aos pesos de cada camada, observa-se que ela decai de forma aproximadamente geométrica da saída para a entrada: a norma na primeira camada oculta é cerca de $10^{-5}$ vezes a norma na última. Qual alternativa traz o diagnóstico e a intervenção coerentes com essas medidas?
+\item (1{,}0) Um MLP com $8$ camadas ocultas de ativação sigmoide, com pesos inicializados por Xavier, é treinado com SGD. Depois de muitas épocas, a \textit{loss} de treino quase não diminui. A figura mostra a norma do gradiente da \textit{loss} em relação aos pesos de cada camada oculta, tomando a norma na camada 8 como referência.
+
+\begin{center}
+\begin{tikzpicture}[x=1.12cm,y=0.41cm,font=\small]
+    \node[above right,inner sep=0pt] at (0,5.4) {Norma relativa (escala logarítmica)};
+    \foreach \k in {0,...,5}{
+        \draw[black!25] (0,5-\k) -- (7,5-\k);
+        \ifnum\k=0
+            \node[left] at (0,5) {$1$};
+        \else
+            \node[left] at (0,5-\k) {$10^{-\k}$};
+        \fi
+    }
+    \draw[thick] plot[mark=*,mark size=1.6pt] coordinates {(0,0) (1,0.72) (2,1.47) (3,2.10) (4,2.88) (5,3.52) (6,4.30) (7,5)};
+    \draw[->,>=stealth,thick] (3.2,3.8) -- (0.4,3.8)
+        node[midway,above,fill=white,inner sep=1.5pt] {retropropagação};
+    \foreach \layer in {1,...,8}{
+        \node[below] at (\layer-1,0) {\layer};
+    }
+    \node[below] at (3.5,-0.95) {Camada oculta (da entrada para a saída)};
+\end{tikzpicture}
+\end{center}
+
+Qual alternativa traz o diagnóstico e a intervenção coerentes com essas medidas?
 
 \begin{enumerate}[a)]
     \item A taxa de aprendizado está alta demais para as camadas iniciais; reduzi-la pela metade faz a norma do gradiente da primeira camada voltar a crescer.
@@ -111,8 +132,6 @@ Qual o vetor de pesos $\boldsymbol{\theta}$ ao final dessa passagem?
     \item As saídas da sigmoide, sempre positivas, fazem o gradiente explodir nas camadas iniciais; limitar a norma do gradiente estabiliza a atualização dos pesos.
     \item As unidades das camadas iniciais estão mortas, com saída nula para toda instância; inicializar os \textit{bias} com valor positivo reativa essas unidades.
     \item A derivada da sigmoide, de no máximo $0.25$, encolhe o gradiente a cada camada; acrescentar camadas ocultas ajuda, pois cria novos caminhos para o gradiente.
-    \item A composição de sigmoides equivale a uma única transformação afim; acrescentar unidades por camada devolve à rede a capacidade de reduzir a \textit{loss}.
-    \item A saída da sigmoide, não centrada em zero, alterna o sinal do gradiente a cada camada; aumentar o \textit{mini batch} ajuda, pois reduz o ruído da estimativa do gradiente.
 \end{enumerate}
 
 %% ---------- Q3 (U1): numeric — variance recurrence under a mismatched initialization ----------
@@ -129,9 +148,7 @@ em que $n^{(l-1)}$ é o \textit{fan-in} da camada $l$. A rede foi inicializada c
     \item $\sigma^2_{z^{(11)}} = 1/20$ \ e \ $\sigma_\theta^2 = 1/64$
     \item $\sigma^2_{z^{(11)}} = 1/1024$ \ e \ $\sigma_\theta^2 = 1/256$
     \item $\sigma^2_{z^{(11)}} = 1024$ \ e \ $\sigma_\theta^2 = 1/64$
-    \item $\sigma^2_{z^{(11)}} = 1/2$ \ e \ $\sigma_\theta^2 = 1/64$
     \item $\sigma^2_{z^{(11)}} = 1/1024$ \ e \ $\sigma_\theta^2 = 1/64$
-    \item $\sigma^2_{z^{(11)}} = 1/20$ \ e \ $\sigma_\theta^2 = 1/256$
 \end{enumerate}
 \end{multicols}
 
@@ -149,12 +166,10 @@ em que $n^{(l-1)}$ é o \textit{fan-in} da camada $l$. A rede foi inicializada c
 \begin{enumerate}[a)]
     \item Apenas I está correta.
     \item Apenas II está correta.
-    \item Apenas III está correta.
     \item Apenas I e II estão corretas.
     \item Apenas II e III estão corretas.
     \item Apenas I e III estão corretas.
     \item Todas estão corretas.
-    \item Nenhuma está correta.
 \end{enumerate}
 \end{multicols}
 
@@ -169,8 +184,6 @@ em que $n^{(l-1)}$ é o \textit{fan-in} da camada $l$. A rede foi inicializada c
     \item $9 \times 9$; \ $18\,496$ contra $25\,632$
     \item $5 \times 5$; \ $9\,248$ contra $25\,632$
     \item $3 \times 3$; \ $18\,496$ contra $25\,632$
-    \item $5 \times 5$; \ $640$ contra $832$
-    \item $6 \times 6$; \ $18\,432$ contra $25\,600$
 \end{enumerate}
 \end{multicols}
 
@@ -180,11 +193,9 @@ em que $n^{(l-1)}$ é o \textit{fan-in} da camada $l$. A rede foi inicializada c
 \begin{enumerate}[a)]
     \item Porque $\gamma$ e $\beta$ só são treináveis quando a camada normaliza com as médias móveis acumuladas ao longo do treinamento.
     \item Porque as médias móveis tornam o \textit{forward} mais rápido, ao dispensar a multiplicação por $\gamma$ e a soma de $\beta$ em cada canal.
-    \item Porque as médias móveis são atualizadas por \textit{backprop} durante a inferência, adaptando a rede aos dados de teste.
     \item Porque normalizar com as estatísticas do \textit{mini batch} na inferência causaria \textit{overfitting} aos dados de treinamento.
     \item Porque na inferência não há \textit{mini batch} do qual estimar $\mu$ e $\sigma$, e a predição de uma imagem não deve depender de outras.
     \item Porque a conexão de atalho exige ativações com média $0$ e desvio padrão $1$, o que só as médias móveis conseguem garantir.
-    \item Porque as estatísticas do \textit{mini batch} explodem com a profundidade, e as médias móveis limitam a variância da soma.
     \item Porque as médias móveis são calculadas sobre o conjunto de teste, o que corrige a diferença de distribuição entre treino e teste.
 \end{enumerate}
 
@@ -196,16 +207,14 @@ p_i = \frac{\exp(z_i/\tau)}{\sum_{j=1}^{3} \exp(z_j/\tau)}.
 \]
 Qual a probabilidade aproximada de amostrar o primeiro \textit{token} com $\tau = 0.5$?
 
-\begin{multicols}{4}
+\begin{multicols}{3}
 \begin{enumerate}[a)]
     \item $0.286$
-    \item $0.333$
     \item $0.453$
     \item $0.571$
     \item $0.667$
     \item $0.762$
     \item $0.842$
-    \item $1.000$
 \end{enumerate}
 \end{multicols}
 
@@ -222,10 +231,10 @@ Qual a probabilidade aproximada de amostrar o primeiro \textit{token} com $\tau 
 \setcounter{enumi}{7}
 
 %% ---------- Q8 (U1): DISS-A — forward, backward and one gradient descent step ----------
-\item (3{,}0) Considere o MLP abaixo, com duas entradas, duas unidades ReLU na camada oculta e uma unidade de saída linear, na convenção vetorizada $\mathbf{z}^{(l)} = \mathbf{a}^{(l-1)}{\mathbf{\Theta}^{(l)}}^{\top} + \mathbf{b}^{(l)}$, com $\mathbf{a}^{(0)} = \mathbf{x}$. A função de custo é $J = \tfrac{1}{2}(y - \hat{y})^2$. A instância de treino é $\mathbf{x} = (2;\ 1)$ com $y = 1$, e os parâmetros são
+\item (3{,}0) O MLP da figura recebe uma entrada escalar $x$. Cada unidade oculta calcula $z_i^{(1)} = \theta_{i1}^{(1)}x + b_i^{(1)}$ e aplica ReLU. A saída linear soma as duas ativações ponderadas pelos pesos de $\mathbf{\Theta}^{(2)}$ e acrescenta o \textit{bias} $b^{(2)}$. Para a instância $x=2$ com alvo $y=1$, use $J=\tfrac12(y-\hat y)^2$ e os parâmetros
 \[
-\mathbf{\Theta}^{(1)} = \begin{bmatrix} 1 & -1 \\ -1 & 0.5 \end{bmatrix}, \quad
-\mathbf{b}^{(1)} = \begin{bmatrix} 0.5 & 0 \end{bmatrix}, \quad
+\mathbf{\Theta}^{(1)} = \begin{bmatrix} 1 \\ -1 \end{bmatrix}, \quad
+\mathbf{b}^{(1)} = \begin{bmatrix} -0.5 & 0.5 \end{bmatrix}, \quad
 \mathbf{\Theta}^{(2)} = \begin{bmatrix} 2 & -1 \end{bmatrix}, \quad
 b^{(2)} = -1 .
 \]
@@ -233,12 +242,11 @@ Considere $\mathrm{ReLU}'(z) = 1$ se $z > 0$ e $\mathrm{ReLU}'(z) = 0$ se $z < 0
 
 \begin{center}
 \begin{tikzpicture}[>=stealth, every node/.style={font=\small}]
-    \node[circle, draw, minimum size=0.85cm, inner sep=0pt] (x1) at (0, 0.8)   {$x_1$};
-    \node[circle, draw, minimum size=0.85cm, inner sep=0pt] (x2) at (0, -0.8)  {$x_2$};
+    \node[circle, draw, minimum size=0.85cm, inner sep=0pt] (x) at (0, 0) {$x$};
     \node[circle, draw, minimum size=0.85cm, inner sep=0pt] (h1) at (3.0, 0.8)  {$a^{(1)}_1$};
     \node[circle, draw, minimum size=0.85cm, inner sep=0pt] (h2) at (3.0, -0.8) {$a^{(1)}_2$};
     \node[circle, draw, minimum size=0.85cm, inner sep=0pt] (y)  at (6.0, 0)    {$\hat{y}$};
-    \foreach \a in {x1, x2} { \foreach \b in {h1, h2} { \draw[->] (\a) -- (\b); } }
+    \foreach \h in {h1,h2} { \draw[->] (x) -- (\h); }
     \draw[->] (h1) -- (y);
     \draw[->] (h2) -- (y);
     \node[font=\footnotesize] at (1.5, 1.45) {$\mathbf{\Theta}^{(1)},\ \mathbf{b}^{(1)}$};
@@ -256,7 +264,7 @@ Considere $\mathrm{ReLU}'(z) = 1$ se $z > 0$ e $\mathrm{ReLU}'(z) = 0$ se $z < 0
     \item (1{,}0) Compute, por \textit{backpropagation}, $\delta^{(2)}$, $\boldsymbol{\delta}^{(1)}$ e os gradientes $\dfrac{\partial J}{\partial \mathbf{\Theta}^{(2)}}$, $\dfrac{\partial J}{\partial \mathbf{\Theta}^{(1)}}$ e $\dfrac{\partial J}{\partial \mathbf{b}^{(1)}}$.
     \vspace{6.5cm}
 
-    \item (1{,}0) Compute os novos valores de $\mathbf{\Theta}^{(2)}$ e $\mathbf{\Theta}^{(1)}$ após um passo de descida de gradiente sobre $J$ com taxa de aprendizado $\eta = 0.1$. Em seguida, explique por que o peso $\theta^{(2)}_2$ e a segunda linha de $\mathbf{\Theta}^{(1)}$ permanecem inalterados nesse passo.
+    \item (1{,}0) Compute os novos valores de $\mathbf{\Theta}^{(2)}$ e $\mathbf{\Theta}^{(1)}$ após um passo de descida de gradiente sobre $J$ com taxa de aprendizado $\eta = 0.1$. Em seguida, explique por que o peso $\theta^{(2)}_2$ e o peso $\theta^{(1)}_{21}$ permanecem inalterados nesse passo.
     \vspace{5.5cm}
 \end{enumerate}
 

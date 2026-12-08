@@ -52,19 +52,19 @@ Nome: \rule{12cm}{0.4pt}
 %% =============================================================
 \textbf{Quadro de respostas (questões objetivas):}\par\vspace{0.3em}
 \begin{center}
-\begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+\begin{tabular}{|c|c|c|c|c|c|c|}
 \hline
-\textbf{Questão} & \textbf{a} & \textbf{b} & \textbf{c} & \textbf{d} & \textbf{e} & \textbf{f} & \textbf{g} & \textbf{h} \\\hline
-1  & & & & & & & & \\\hline
-2  & & & & & & & & \\\hline
-3  & & & & & & & & \\\hline
-4  & & & & & & & & \\\hline
-5  & & & & & & & & \\\hline
-6  & & & & & & & & \\\hline
-7  & & & & & & & & \\\hline
-8  & & & & & & & & \\\hline
-9  & & & & & & & & \\\hline
-10 & & & & & & & & \\\hline
+\textbf{Questão} & \textbf{a} & \textbf{b} & \textbf{c} & \textbf{d} & \textbf{e} & \textbf{f} \\\hline
+1  & & & & & & \\\hline
+2  & & & & & & \\\hline
+3  & & & & & & \\\hline
+4  & & & & & & \\\hline
+5  & & & & & & \\\hline
+6  & & & & & & \\\hline
+7  & & & & & & \\\hline
+8  & & & & & & \\\hline
+9  & & & & & & \\\hline
+10 & & & & & & \\\hline
 \end{tabular}
 \end{center}
 
@@ -85,9 +85,7 @@ Nome: \rule{12cm}{0.4pt}
 \item (1{,}0) Na geração autorregressiva com um modelo \textit{decoder-only}, o KV-cache guarda os vetores $\mathbf{k}$ e $\mathbf{v}$ de cada \textit{token} já processado, em todas as camadas, e os reutiliza nos passos seguintes sem recalculá-los. Qual propriedade da arquitetura garante que os vetores guardados continuam corretos depois que novos \textit{tokens} são acrescentados à sequência?
 
 \begin{enumerate}[a)]
-    \item As conexões residuais: cada bloco soma sua entrada à própria saída, e por isso os vetores das primeiras camadas chegam inalterados ao cache.
     \item A \textit{layer normalization}: as ativações de cada posição têm média e variância fixas, e por isso seus valores independem do restante da sequência.
-    \item O \textit{weight tying}: a tabela de \textit{embedding} e a LM \textit{head} usam a mesma matriz, e por isso os vetores guardados valem na entrada e na saída.
     \item A máscara causal: a representação de cada posição depende apenas das posições anteriores a ela, e por isso não muda quando novos \textit{tokens} chegam.
     \item O \textit{positional encoding}: cada posição recebe um vetor próprio e fixo, e por isso suas projeções $\mathbf{k}$ e $\mathbf{v}$ ficam determinadas apenas pelo índice.
     \item A FFN aplicada por posição: cada \textit{token} é processado de forma isolada, e por isso nenhuma camada mistura informação entre posições distintas.
@@ -96,6 +94,7 @@ Nome: \rule{12cm}{0.4pt}
 \end{enumerate}
 
 %% ---------- Q2 (U4): OBJ-A numerical (BPE vs WordPiece merge criterion) ----------
+\pagebreak
 \item (1{,}0) Durante o treinamento de um \textit{tokenizer}, o vocabulário corrente contém os símbolos \texttt{t}, \texttt{h}, \texttt{e}, \texttt{q} e \texttt{u}. As tabelas mostram a frequência de cada símbolo no corpus e a frequência de cada par adjacente candidato a \textit{merge}:
 
 \begin{center}
@@ -121,8 +120,6 @@ Qual par seria mesclado nesta iteração pelo BPE e qual seria mesclado pelo Wor
     \item BPE: \texttt{(t,h)}; \quad WordPiece: \texttt{(h,e)}
     \item BPE: \texttt{(h,e)}; \quad WordPiece: \texttt{(q,u)}
     \item BPE: \texttt{(q,u)}; \quad WordPiece: \texttt{(q,u)}
-    \item BPE: \texttt{(t,h)}; \quad WordPiece: \texttt{(u,e)}
-    \item BPE: \texttt{(h,e)}; \quad WordPiece: \texttt{(t,h)}
 \end{enumerate}
 
 %% ---------- Q3 (U4): OBJ-A numerical (multi-head attention parameter count vs number of heads) ----------
@@ -133,10 +130,8 @@ Qual par seria mesclado nesta iteração pelo BPE e qual seria mesclado pelo Wor
     \item $786\,432$ parâmetros; com $H = 16$ o total dobra.
     \item $1\,048\,576$ parâmetros; com $H = 16$ o total não muda.
     \item $1\,048\,576$ parâmetros; com $H = 16$ o total dobra.
-    \item $1\,048\,576$ parâmetros; com $H = 16$ o total cai pela metade.
     \item $6\,553\,600$ parâmetros; com $H = 16$ o total dobra.
     \item $6\,553\,600$ parâmetros; com $H = 16$ o total não muda.
-    \item $360\,448$ parâmetros; com $H = 16$ o total não muda.
 \end{enumerate}
 
 %% ---------- Q4 (U4): OBJ-A numerical (RoPE: same content, scores set by the relative offset) ----------
@@ -148,8 +143,6 @@ Qual par seria mesclado nesta iteração pelo BPE e qual seria mesclado pelo Wor
     \item $[\,0,\;0,\;0,\;0\,]$
     \item $[\,6,\;0,\;-6,\;0\,]$
     \item $[\,0,\;-6,\;0,\;6\,]$
-    \item $[\,6,\;6,\;6,\;6\,]$
-    \item $[\,-6,\;-4,\;-2,\;0\,]$
     \item $[\,0,\;6,\;0,\;-6\,]$
     \item $[\,-6,\;0,\;6,\;0\,]$
     \item $[\,6,\;0,\;6,\;0\,]$
@@ -159,14 +152,12 @@ Qual par seria mesclado nesta iteração pelo BPE e qual seria mesclado pelo Wor
 \item (1{,}0) Uma equipe monta uma busca semântica sobre perguntas frequentes. Cada frase é passada isoladamente por um BERT pré-treinado com MLM e NSP, sem nenhum ajuste, o estado final do \texttt{[CLS]} é guardado como \textit{embedding} da frase, e as frases são comparadas por similaridade do cosseno. Na avaliação, o \textit{ranking} obtido é pior que o de uma média de \textit{embeddings} estáticos GloVe. Qual é o diagnóstico e a correção mais adequada?
 
 \begin{enumerate}[a)]
-    \item O WordPiece fragmenta as frases em subpalavras e dilui o significado de cada termo; trocar por um \textit{tokenizer} em nível de palavra recupera a similaridade entre as frases.
     \item O cosseno descarta a norma dos vetores, que é onde o BERT guarda a informação semântica; comparar os estados do \texttt{[CLS]} por produto interno sem normalização corrige o \textit{ranking}.
     \item O \texttt{[CLS]} fica na primeira posição e só atende aos \textit{tokens} à sua direita; usar o estado do \texttt{[SEP]} final, que enxerga a frase inteira, produz um \textit{embedding} adequado.
     \item O \texttt{[MASK]} não aparece na inferência, o que tira a entrada da distribuição de pré-treino; mascarar $15\%$ dos \textit{tokens} de cada frase antes de codificá-la corrige o descompasso.
     \item O pré-treino não otimiza o cosseno entre vetores de frases codificadas separadamente; ajustar o modelo como \textit{bi-encoder}, com perda contrastiva sobre pares de frases, reorganiza o espaço.
     \item O estado do \texttt{[CLS]} depende do contexto e por isso muda a cada frase; usar a linha do \texttt{[CLS]} na tabela de \textit{embeddings} de entrada, que é estática, estabiliza a comparação.
     \item O \textit{segment embedding} da frase B fica sem uso quando a entrada tem uma só frase; duplicar cada frase na forma \texttt{[CLS] A [SEP] A [SEP]} devolve ao modelo o formato visto no NSP.
-    \item O BERT base tem só $12$ camadas e não chega a compor o significado da frase; extrair o \texttt{[CLS]} de um modelo com $24$ camadas, também sem ajuste, resolve o problema de \textit{ranking}.
 \end{enumerate}
 
 %% ---------- Q6 (U4): OBJ-E fill-in-the-blanks (LoRA) ----------
@@ -178,13 +169,11 @@ Qual par seria mesclado nesta iteração pelo BPE e qual seria mesclado pelo Wor
 \end{quote}
 
 \begin{enumerate}[a)]
-    \item (1) recebem gradiente com taxa de aprendizado reduzida; (2) coincide com a do modelo base; (3) o produto $\tfrac{\alpha}{r}\mathbf{B}\mathbf{A}$ é somado a $\mathbf{W}_0$, sem custo extra de inferência
     \item (1) ficam congelados, sem receber gradiente; (2) coincide com a do modelo base; (3) o produto $\tfrac{\alpha}{r}\mathbf{B}\mathbf{A}$ é somado a $\mathbf{W}_0$, sem custo extra de inferência
     \item (1) ficam congelados, sem receber gradiente; (2) difere da do modelo base por um termo aleatório; (3) o produto $\tfrac{\alpha}{r}\mathbf{B}\mathbf{A}$ é somado a $\mathbf{W}_0$, sem custo extra de inferência
     \item (1) ficam congelados, sem receber gradiente; (2) coincide com a do modelo base; (3) $\mathbf{B}$ e $\mathbf{A}$ precisam ficar como camadas à parte, com custo extra por \textit{token} gerado
     \item (1) recebem gradiente com taxa de aprendizado reduzida; (2) difere da do modelo base por um termo aleatório; (3) o produto $\tfrac{\alpha}{r}\mathbf{B}\mathbf{A}$ é somado a $\mathbf{W}_0$, sem custo extra de inferência
     \item (1) recebem gradiente com taxa de aprendizado reduzida; (2) coincide com a do modelo base; (3) $\mathbf{B}$ e $\mathbf{A}$ precisam ficar como camadas à parte, com custo extra por \textit{token} gerado
-    \item (1) ficam congelados, sem receber gradiente; (2) difere da do modelo base por um termo aleatório; (3) $\mathbf{B}$ e $\mathbf{A}$ precisam ficar como camadas à parte, com custo extra por \textit{token} gerado
     \item (1) recebem gradiente com taxa de aprendizado reduzida; (2) difere da do modelo base por um termo aleatório; (3) $\mathbf{B}$ e $\mathbf{A}$ precisam ficar como camadas à parte, com custo extra por \textit{token} gerado
 \end{enumerate}
 
@@ -224,10 +213,8 @@ Quais são as saídas do discriminador ótimo nos pontos marcados, $\bigl(D^{*}(
     \item $(\,0.50,\;0.30,\;0.20\,)$
     \item $(\,0.00,\;0.25,\;0.75\,)$
     \item $(\,0.50,\;0.50,\;0.50\,)$
-    \item $(\,0.50,\;0.20,\;-0.40\,)$
     \item $(\,0.25,\;0.20,\;0.40\,)$
     \item $(\,1.00,\;1.00,\;0.00\,)$
-    \item $(\,0.00,\;0.10,\;0.60\,)$
     \item $(\,1.00,\;0.75,\;0.25\,)$
 \end{enumerate}
 
@@ -243,22 +230,18 @@ Quais são as saídas do discriminador ótimo nos pontos marcados, $\bigl(D^{*}(
     \item $\mathbf{x}^{B} = (15,\; 7)$ \; e \; $\log\left|\det J\right| = \ln 6$
     \item $\mathbf{x}^{B} = (3,\; -1)$ \; e \; $\log\left|\det J\right| = -\ln 6$
     \item $\mathbf{x}^{B} = (3,\; -1)$ \; e \; $\log\left|\det J\right| = \ln 6$
-    \item $\mathbf{x}^{B} = (12,\; -9)$ \; e \; $\log\left|\det J\right| = 6$
-    \item $\mathbf{x}^{B} = (3,\; -1)$ \; e \; $\log\left|\det J\right| = \ln 5$
 \end{enumerate}
 
-%% ---------- Q9 (U5): OBJ-C scenario diagnostic (CFG without condition dropout) ----------
-\item (1{,}0) Uma equipe treina um modelo difusor texto-para-imagem em que a U-Net recebe a legenda $c$ em \textbf{todos} os exemplos de treino. Na amostragem com peso de guiamento $w = 0$, as imagens são nítidas e coerentes com o \textit{prompt}. Ao usar \textit{classifier-free guidance}, passando o \textit{token} nulo $\varnothing$ à rede para obter a segunda predição, as imagens se degradam em artefatos para todo $w > 0$ testado, inclusive valores pequenos como $w = 0.5$. Qual é o diagnóstico e a correção mais adequada?
+%% ---------- Q9 (U5): image generation by iterative denoising ----------
+\item (1{,}0) Um modelo difusor foi treinado com fotos de gatos. Para gerar uma nova imagem, ele começa com ruído aleatório. O que acontece nos passos seguintes da geração?
 
 \begin{enumerate}[a)]
-    \item O peso de guiamento está alto demais e satura as imagens; restringir $w$ a valores positivos menores que $0.5$ elimina os artefatos sem retreinar a rede.
-    \item O \textit{noise schedule} adiciona pouco ruído e $\mathbf{z}_T$ ainda guarda informação de $\mathbf{x}$; aumentar os valores de $\beta_t$ no treino torna o guiamento estável.
-    \item A rede nunca foi treinada com a condição nula, e $\mathbf{g}_t[\mathbf{z}_t, \varnothing]$ é uma predição arbitrária; retreinar trocando $c$ por $\varnothing$ em cerca de $10\%$ dos exemplos corrige.
-    \item O guiamento multiplica por $(1 + w)$ o ruído $\sigma_t\,\boldsymbol{\epsilon}$ somado a cada passo reverso; fixar $\sigma_t = 0$ durante a amostragem guiada elimina os artefatos observados.
-    \item O \textit{encoder} de texto ficou congelado e seus \textit{embeddings} não acompanham a U-Net; treinar o \textit{encoder} de texto junto com a U-Net torna o guiamento estável.
-    \item A rede prevê o ruído $\boldsymbol{\epsilon}$, e a combinação linear do guiamento só vale para imagens; reparametrizar a rede para prever $\mathbf{x}$ diretamente corrige a amostragem.
-    \item O guiamento só é válido em difusão no espaço latente de um VAE; mover a difusão dos \textit{pixels} para o latente, mantendo o mesmo treino, elimina os artefatos.
-    \item O \textit{time embedding} não é reescalado por $w$ e a rede recebe um passo $t$ inconsistente; multiplicar o \textit{time embedding} por $(1 + w)$ na amostragem corrige.
+    \item O modelo acrescenta cada vez mais ruído até que apareça um gato.
+    \item O modelo procura a foto de treino mais parecida com o ruído e devolve uma cópia.
+    \item O modelo reduz o ruído em etapas até formar a imagem de um gato.
+    \item O modelo classifica o ruído e devolve a palavra \emph{gato} como resultado.
+    \item O modelo amplia a imagem de ruído até que um gato fique visível.
+    \item O modelo sorteia um novo ruído a cada etapa e descarta a imagem anterior.
 \end{enumerate}
 
 %% ---------- Q10 (CLIP): OBJ-A numerical (symmetric InfoNCE on a 2x2 similarity matrix) ----------
@@ -270,9 +253,7 @@ Quais são as saídas do discriminador ótimo nos pontos marcados, $\bigl(D^{*}(
     \item $0.709$
     \item $0.753$
     \item $0.813$
-    \item $1.313$
     \item $1.506$
-    \item $3.013$
 \end{enumerate}
 
 \end{enumerate}
@@ -344,13 +325,6 @@ Prof. Lucas S. Kupssinskü
   &\mathbf{x}^{A} = \mathbf{z}^{A}, \qquad
   \mathbf{x}^{B} = \bigl(\mathbf{z}^{B} - \mathbf{t}\bigr) \odot \exp(-\mathbf{s}).
 \end{align*}
-
-\bloco{Modelos Difusores}
-
-\textbf{Classifier-free guidance} (a rede $\mathbf{g}_t$ estima o ruído; predição condicionada $\mathbf{g}_t[\mathbf{z}_t, c]$ e sem condição $\mathbf{g}_t[\mathbf{z}_t, \varnothing]$; peso $w \geq 0$):
-\[
-  \tilde{\mathbf{g}}_t[\mathbf{z}_t, c] = (1 + w)\, \mathbf{g}_t[\mathbf{z}_t, c] - w\, \mathbf{g}_t[\mathbf{z}_t, \varnothing].
-\]
 
 \bloco{CLIP}
 

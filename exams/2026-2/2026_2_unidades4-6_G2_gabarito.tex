@@ -42,21 +42,19 @@ Prof. Lucas S. Kupssinskü
 \begin{tabular}{|c|c|c|c|c|c|c|c|c|c|}
 \hline
 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\\hline
-d & a & c & g & e & b & h & f & c & d \\\hline
+b & a & c & e & d & a & f & f & c & d \\\hline
 \end{tabular}
 \end{center}
 
 \color{blue}
 
-\subsection*{Questão 1 \textemdash{} Resposta: (d)}
+\subsection*{Questão 1 \textemdash{} Resposta: (b)}
 Com a máscara causal, a posição $t$ só atende às posições $j \le t$ em todas as camadas. Por indução nas camadas, a representação da posição $t$ (e portanto seus vetores $\mathbf{k}_t$ e $\mathbf{v}_t$ em cada camada) é função apenas dos \textit{tokens} $1, \dots, t$. Acrescentar o \textit{token} $t + 1$ não altera nenhum vetor das posições anteriores, e o cache continua exato: a cada passo basta computar $\mathbf{q}$, $\mathbf{k}$ e $\mathbf{v}$ do \textit{token} novo e consultar as \textit{keys} guardadas. Em um \textit{encoder} bidirecional isso não valeria, pois um \textit{token} novo mudaria as representações de todos os anteriores.\\
-\textbf{(a)} a conexão residual soma a saída do sub-bloco à entrada; os vetores mudam de camada para camada, e o resíduo não impede que dependam de outras posições.
-\textbf{(b)} a \textit{layer normalization} normaliza sobre as \textit{features} de cada posição, mas o vetor normalizado vem da atenção e depende do contexto.
-\textbf{(c)} o \textit{weight tying} reduz parâmetros na entrada e na saída do modelo e não tem relação com os vetores $\mathbf{k}$ e $\mathbf{v}$ das camadas de atenção.
-\textbf{(e)} $\mathbf{k}$ e $\mathbf{v}$ dependem do conteúdo contextualizado da posição, e não só do índice; o \textit{positional encoding} sozinho não garante que fiquem fixos.
-\textbf{(f)} a FFN de fato atua por posição, mas a atenção mistura informação entre posições em todas as camadas; a afirmação final é falsa.
-\textbf{(g)} em uma atenção sem máscara, um \textit{token} novo entraria na \textit{softmax} das posições antigas e redistribuiria seus pesos; é a máscara, e não a normalização, que evita isso.
-\textbf{(h)} as cabeças são independentes entre si, mas dentro de cada cabeça a saída de uma posição depende das demais posições atendidas.
+\textbf{(a)} a \textit{layer normalization} normaliza sobre as \textit{features} de cada posição, mas o vetor normalizado vem da atenção e depende do contexto.
+\textbf{(c)} $\mathbf{k}$ e $\mathbf{v}$ dependem do conteúdo contextualizado da posição, e não só do índice; o \textit{positional encoding} sozinho não garante que fiquem fixos.
+\textbf{(d)} a FFN de fato atua por posição, mas a atenção mistura informação entre posições em todas as camadas; a afirmação final é falsa.
+\textbf{(e)} em uma atenção sem máscara, um \textit{token} novo entraria na \textit{softmax} das posições antigas e redistribuiria seus pesos; é a máscara, e não a normalização, que evita isso.
+\textbf{(f)} as cabeças são independentes entre si, mas dentro de cada cabeça a saída de uma posição depende das demais posições atendidas.
 
 \subsection*{Questão 2 \textemdash{} Resposta: (a)}
 O BPE mescla o par de maior $\mathrm{freq}(xy)$: \texttt{(t,h)}, com $18$ ocorrências. O WordPiece mescla o par de maior $\mathrm{score}(x,y) = \mathrm{freq}(xy) / \bigl(\mathrm{freq}(x)\,\mathrm{freq}(y)\bigr)$:
@@ -76,8 +74,6 @@ O maior \textit{score} é o de \texttt{(q,u)}: o símbolo \texttt{q} só ocorre 
 \textbf{(d)} acerta o BPE, mas dá ao WordPiece o segundo par mais frequente; \texttt{(h,e)} tem \textit{score} $0.020$, menor que o de \texttt{(t,h)}.
 \textbf{(e)} acerta o WordPiece, mas \texttt{(h,e)} ($16$) é menos frequente que \texttt{(t,h)} ($18$).
 \textbf{(f)} aplica o \textit{score} do WordPiece também ao BPE.
-\textbf{(g)} escolhe o par de \textbf{menor} \textit{score} ($0.0125$) para o WordPiece.
-\textbf{(h)} erra os dois: \texttt{(h,e)} não é o mais frequente e \texttt{(t,h)} não tem o maior \textit{score}.
 
 \subsection*{Questão 3 \textemdash{} Resposta: (c)}
 Com $H = 8$, $d_k = d_v = 512/8 = 64$. Cada projeção por cabeça tem $512 \cdot 64 = 32\,768$ parâmetros, e há três por cabeça:
@@ -92,12 +88,10 @@ Com $H = 16$, $d_k = 32$: cada projeção tem $512 \cdot 32 = 16\,384$ parâmetr
 \textbf{(a)} acerta o efeito de $H$, mas esquece a projeção de saída $\mathbf{W}_O$.
 \textbf{(b)} esquece $\mathbf{W}_O$ e ignora que $d_k$ cai pela metade quando $H$ dobra.
 \textbf{(d)} acerta a contagem, mas ignora que $d_k$ cai pela metade quando $H$ dobra.
-\textbf{(e)} considera a redução de $d_k$ e esquece que o número de cabeças dobra.
-\textbf{(f)} dá a cada cabeça projeções $d_\text{model} \times d_\text{model}$ ($8 \cdot 3 \cdot 512^{2} + 512^{2}$); nesse caso o total de fato cresceria com $H$, mas a camada usa $d_k = d_\text{model}/H$.
-\textbf{(g)} usa a mesma contagem errada de (f).
-\textbf{(h)} conta as projeções de uma única cabeça mais $\mathbf{W}_O$ ($3 \cdot 32\,768 + 262\,144$).
+\textbf{(e)} dá a cada cabeça projeções $d_\text{model} \times d_\text{model}$ ($8 \cdot 3 \cdot 512^{2} + 512^{2}$); nesse caso o total de fato cresceria com $H$, mas a camada usa $d_k = d_\text{model}/H$.
+\textbf{(f)} usa a mesma contagem errada de (e).
 
-\subsection*{Questão 4 \textemdash{} Resposta: (g)}
+\subsection*{Questão 4 \textemdash{} Resposta: (e)}
 No RoPE, $\text{score}(i, j) = \mathbf{q}^{\top}\mathbf{R}_\theta(j - i)\,\mathbf{k}$: só o deslocamento $j - i$ importa. Para $\mathbf{k} = [0, 3]$ e um ângulo $\varphi = (j - i)\,\theta$,
 \[
 \mathbf{R}(\varphi)\,\mathbf{k} = \begin{pmatrix} \cos\varphi & -\sin\varphi \\ \sin\varphi & \phantom{-}\cos\varphi \end{pmatrix}\begin{pmatrix} 0 \\ 3 \end{pmatrix} = \begin{pmatrix} -3\sin\varphi \\ \phantom{-}3\cos\varphi \end{pmatrix},
@@ -119,28 +113,24 @@ Verificação pela rotação explícita para $j = 2$: $\tilde{\mathbf{q}} = \mat
 \textbf{(a)} ignora o RoPE e calcula $\mathbf{q}^{\top}\mathbf{k} = 0$ para as quatro posições.
 \textbf{(b)} rotaciona no sentido oposto, por $i - j$ no lugar de $j - i$, o que troca o sinal de $\sin\varphi$.
 \textbf{(c)} rotaciona apenas a \textit{key}, pela posição absoluta $j$ (ângulos $0$, $\pi/2$, $\pi$, $3\pi/2$), tratando o RoPE como codificação absoluta e deixando a \textit{query} sem rotação.
-\textbf{(d)} usa o produto das normas $\|\mathbf{q}\|\,\|\mathbf{k}\| = 6$ em todas as posições; a rotação preserva as normas, mas o \textit{score} depende do ângulo entre os vetores rotacionados.
-\textbf{(e)} supõe um \textit{score} que varia linearmente com a distância, como no viés do ALiBi; no RoPE a dependência é por rotação.
-\textbf{(f)} combina os erros de (b) e (c): posição absoluta da \textit{key} com o sentido de rotação invertido.
-\textbf{(h)} acerta os módulos, mas perde o sinal de $\text{score}(3,0)$; $\sin(\pi/2) = 1$ dá $-6$.
+\textbf{(d)} combina os erros de (b) e (c): posição absoluta da \textit{key} com o sentido de rotação invertido.
+\textbf{(f)} acerta os módulos, mas perde o sinal de $\text{score}(3,0)$; $\sin(\pi/2) = 1$ dá $-6$.
 
-\subsection*{Questão 5 \textemdash{} Resposta: (e)}
+\subsection*{Questão 5 \textemdash{} Resposta: (d)}
 No pré-treino do BERT, o MLM supervisiona \textit{tokens} e o NSP usa o \texttt{[CLS]} para classificar \textbf{pares} processados em conjunto. Nenhum dos dois objetivos otimiza o cosseno entre vetores de frases codificadas separadamente, e as representações tendem a se concentrar em poucas direções (anisotropia). É o resultado de Reimers e Gurevych (2019): BERT sem ajuste com \texttt{[CLS]} fica abaixo da média de GloVe em STS. A correção é adaptar a geometria com um objetivo de similaridade: um \textit{bi-encoder} (arquitetura siamesa, como o SBERT) treinado com perda contrastiva (por exemplo InfoNCE com \textit{in-batch negatives}) sobre pares de frases.\\
-\textbf{(a)} a tokenização em subpalavras não impede bons \textit{embeddings} de frase (o SBERT usa o mesmo WordPiece); um \textit{tokenizer} por palavra traria o problema de palavras fora do vocabulário.
-\textbf{(b)} o problema é a direção dos vetores, que não foi treinada para refletir significado; remover a normalização não cria essa estrutura.
-\textbf{(c)} a atenção do \textit{encoder} é bidirecional: o \texttt{[CLS]} atende a todos os \textit{tokens}, assim como o \texttt{[SEP]}.
-\textbf{(d)} o descompasso do \texttt{[MASK]} já é tratado pela regra $80/10/10$; mascarar \textit{tokens} na inferência só remove informação da frase.
-\textbf{(f)} a linha do \texttt{[CLS]} na tabela de entrada é um vetor constante, igual para todas as frases; todos os cossenos valeriam $1$.
-\textbf{(g)} duplicar a frase não muda o objetivo com que o \texttt{[CLS]} foi treinado, que continua sem relação com o cosseno entre frases.
-\textbf{(h)} mais camadas com o mesmo pré-treino mantêm o mesmo problema; o que falta é o objetivo de similaridade.
+\textbf{(a)} o problema é a direção dos vetores, que não foi treinada para refletir significado; remover a normalização não cria essa estrutura.
+\textbf{(b)} a atenção do \textit{encoder} é bidirecional: o \texttt{[CLS]} atende a todos os \textit{tokens}, assim como o \texttt{[SEP]}.
+\textbf{(c)} o descompasso do \texttt{[MASK]} já é tratado pela regra $80/10/10$; mascarar \textit{tokens} na inferência só remove informação da frase.
+\textbf{(e)} a linha do \texttt{[CLS]} na tabela de entrada é um vetor constante, igual para todas as frases; todos os cossenos valeriam $1$.
+\textbf{(f)} duplicar a frase não muda o objetivo com que o \texttt{[CLS]} foi treinado, que continua sem relação com o cosseno entre frases.
 
-\subsection*{Questão 6 \textemdash{} Resposta: (b)}
+\subsection*{Questão 6 \textemdash{} Resposta: (a)}
 (1) No LoRA, $\mathbf{W}_0$ fica congelada; somente $\mathbf{A}$ e $\mathbf{B}$ recebem gradiente, o que reduz os parâmetros treináveis de $dk$ para $r(d + k)$. (2) $\mathbf{A}$ é inicializada com valores gaussianos e $\mathbf{B}$ com zeros, logo $\Delta\mathbf{W} = \tfrac{\alpha}{r}\mathbf{B}\mathbf{A} = \mathbf{0}$ e $\mathbf{h} = \mathbf{W}_0\mathbf{x}$: o modelo adaptado parte exatamente do modelo base. (3) No \textit{deploy}, funde-se $\mathbf{W}_0 + \tfrac{\alpha}{r}\mathbf{B}\mathbf{A}$ em uma única matriz $d \times k$, e a inferência custa o mesmo que a do modelo base.\\
-Lacuna (1), opção ``recebem gradiente com taxa de aprendizado reduzida'' (a, e, f, h): descreve um \textit{fine-tuning} completo com LR baixa; no LoRA o gradiente de $\mathbf{W}_0$ nem é armazenado, e é daí que vem a economia de memória.
-Lacuna (2), opção ``difere da do modelo base por um termo aleatório'' (c, e, g, h): aconteceria se $\mathbf{A}$ e $\mathbf{B}$ fossem ambas aleatórias; $\mathbf{B} = \mathbf{0}$ existe para evitar essa perturbação inicial.
-Lacuna (3), opção ``camadas à parte, com custo extra'' (d, f, g, h): como $\mathbf{B}\mathbf{A}$ tem a mesma forma de $\mathbf{W}_0$, a soma pode ser feita uma única vez antes de servir.
+Lacuna (1), opção ``recebem gradiente com taxa de aprendizado reduzida'' (d, e, f): descreve um \textit{fine-tuning} completo com LR baixa; no LoRA o gradiente de $\mathbf{W}_0$ nem é armazenado, e é daí que vem a economia de memória.
+Lacuna (2), opção ``difere da do modelo base por um termo aleatório'' (b, d, f): aconteceria se $\mathbf{A}$ e $\mathbf{B}$ fossem ambas aleatórias; $\mathbf{B} = \mathbf{0}$ existe para evitar essa perturbação inicial.
+Lacuna (3), opção ``camadas à parte, com custo extra'' (c, e, f): como $\mathbf{B}\mathbf{A}$ tem a mesma forma de $\mathbf{W}_0$, a soma pode ser feita uma única vez antes de servir.
 
-\subsection*{Questão 7 \textemdash{} Resposta: (h)}
+\subsection*{Questão 7 \textemdash{} Resposta: (f)}
 O discriminador ótimo é $D^{*}(x) = P(x) / \bigl(P(x) + P^{*}(x)\bigr)$, a fração da densidade em $x$ que vem dos dados reais. Lendo o gráfico:
 \[
 D^{*}(x_A) = \frac{0.5}{0.5 + 0} = 1,
@@ -153,10 +143,8 @@ Em $x_A$ o gerador não coloca massa, e toda amostra observada ali é real; em $
 \textbf{(a)} devolve a própria densidade real $P(x)$, sem compará-la com $P^{*}(x)$.
 \textbf{(b)} calcula $P^{*} / (P + P^{*})$, a probabilidade de a amostra ser \textbf{gerada}.
 \textbf{(c)} $D^{*} = 0.5$ em todo ponto só vale no equilíbrio, quando $P^{*} = P$; aqui as densidades diferem nos três pontos.
-\textbf{(d)} calcula a diferença $P - P^{*}$, que nem sequer fica em $[0, 1]$.
-\textbf{(e)} calcula a mistura $M = \tfrac{1}{2}(P + P^{*})$.
-\textbf{(f)} aplica um limiar rígido ($1$ se $P > P^{*}$, $0$ caso contrário); o discriminador ótimo devolve a razão, e não uma decisão binária.
-\textbf{(g)} devolve a densidade gerada $P^{*}(x)$.
+\textbf{(d)} calcula a mistura $M = \tfrac{1}{2}(P + P^{*})$.
+\textbf{(e)} aplica um limiar rígido ($1$ se $P > P^{*}$, $0$ caso contrário); o discriminador ótimo devolve a razão, e não uma decisão binária.
 
 \subsection*{Questão 8 \textemdash{} Resposta: (f)}
 \textbf{Inversa:} $\mathbf{x}^{B} = (\mathbf{z}^{B} - \mathbf{t}) \odot \exp(-\mathbf{s})$, com $\exp(-\mathbf{s}) = (1/2,\; 1/3)$:
@@ -173,18 +161,14 @@ Verificação pelo \textit{forward}: $3 \cdot 2 + 1 = 7$ e $-1 \cdot 3 + 4 = 1$.
 \textbf{(c)} inverte a ordem das operações, escalando antes de subtrair: $(7/2 - 1,\; 1/3 - 4)$.
 \textbf{(d)} aplica o \textit{forward} a $\mathbf{z}^{B}$ em vez da inversa: $(7 \cdot 2 + 1,\; 1 \cdot 3 + 4)$.
 \textbf{(e)} $-\ln 6$ é o log-determinante da transformação \textbf{inversa}, e a pergunta é sobre o \textit{forward}.
-\textbf{(g)} combina o erro de (b) na inversa com o erro de (a) no determinante.
-\textbf{(h)} usa $\ln 2 + \ln 3 = \ln 5$; a soma de logaritmos é o logaritmo do produto.
 
 \subsection*{Questão 9 \textemdash{} Resposta: (c)}
-A amostragem guiada usa $\tilde{\mathbf{g}}_t = (1 + w)\,\mathbf{g}_t[\mathbf{z}_t, c] - w\,\mathbf{g}_t[\mathbf{z}_t, \varnothing]$, que exige da mesma rede uma predição condicional e uma incondicional. A predição incondicional só é aprendida se, durante o treino, a condição for substituída por $\varnothing$ em uma fração dos exemplos ($p \approx 0.1$). Como a rede sempre recebeu $c$, a entrada $\varnothing$ está fora da distribuição de treino e $\mathbf{g}_t[\mathbf{z}_t, \varnothing]$ é arbitrária; a diferença $\mathbf{g}_t[\mathbf{z}_t, c] - \mathbf{g}_t[\mathbf{z}_t, \varnothing]$ deixa de apontar na direção em que $c$ fica mais provável, e qualquer $w > 0$ injeta esse erro na amostra. Com $w = 0$ o termo incondicional some, o que explica as imagens boas nesse caso.\\
-\textbf{(a)} saturação por $w$ alto aparece com valores grandes de $w$; aqui a degradação ocorre para todo $w > 0$, inclusive pequeno, e $w = 0$ funciona.
-\textbf{(b)} um \textit{schedule} inadequado prejudicaria também a amostragem com $w = 0$, que está correta.
-\textbf{(d)} o guiamento combina as duas estimativas de ruído da rede; o termo $\sigma_t\,\boldsymbol{\epsilon}$ é somado depois e não é multiplicado por $(1 + w)$.
-\textbf{(e)} \textit{encoders} de texto congelados (CLIP, T5) são o padrão em modelos texto-para-imagem, e a amostragem condicional com $w = 0$ funciona.
-\textbf{(f)} a fórmula do guiamento é definida justamente sobre a predição de ruído $\mathbf{g}_t$.
-\textbf{(g)} o guiamento vale tanto em \textit{pixels} quanto em latentes; a difusão latente reduz custo e não substitui o treino da predição incondicional.
-\textbf{(h)} as duas predições são avaliadas no mesmo passo $t$; o \textit{time embedding} não depende de $w$.
+A geração começa com ruído aleatório. A cada passo, a rede orienta a atualização da amostra para um nível menor de ruído. Ao longo dos passos, surgem contornos e detalhes característicos das fotos de gatos usadas no treino.\\
+\textbf{(a)} acrescentar cada vez mais ruído corresponde ao sentido da difusão direta.
+\textbf{(b)} a rede usa os padrões aprendidos no treino para gerar a imagem. A amostragem dispensa a busca por uma foto no conjunto de treino.
+\textbf{(d)} devolver a palavra \emph{gato} seria classificar a entrada. A saída pedida é uma imagem.
+\textbf{(e)} ampliar o ruído muda a escala dos pontos e preserva seu padrão aleatório.
+\textbf{(f)} cada passo atualiza a amostra anterior. Descartá-la eliminaria a estrutura formada até aquele passo.
 
 \subsection*{Questão 10 \textemdash{} Resposta: (d)}
 Os \textit{logits} são $\mathbf{S}/\tau$, com $\tau = 0.5$:
@@ -211,8 +195,6 @@ Como $\mathbf{u}_1 = \mathbf{u}_2$, nenhuma legenda consegue distinguir as duas 
 \textbf{(b)} é apenas $\mathcal{L}_{t \to i}$.
 \textbf{(c)} esquece a temperatura (usa $\mathbf{S}$ no lugar de $\mathbf{S}/\tau$): $\mathcal{L}_{i \to t} = \tfrac{1}{2}(0.474 + 0.974) = 0.724$ e $\mathcal{L} = \tfrac{1}{2}(0.724 + 0.693) = 0.709$.
 \textbf{(e)} é apenas $\mathcal{L}_{i \to t}$.
-\textbf{(f)} considera apenas o termo do segundo par na direção imagem $\to$ texto.
-\textbf{(g)} soma as duas direções sem o fator $\tfrac{1}{2}$ ($0.813 + 0.693$).
-\textbf{(h)} soma os quatro termos sem as médias $\tfrac{1}{N}$ e sem o fator $\tfrac{1}{2}$ ($0.313 + 1.313 + 0.693 + 0.693$).
+\textbf{(f)} soma as duas direções sem o fator $\tfrac{1}{2}$ ($0.813 + 0.693$).
 
 \end{document}

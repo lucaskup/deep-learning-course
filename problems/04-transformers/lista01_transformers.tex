@@ -540,6 +540,37 @@ Qual padrão é usado na \textit{self-attention} durante o pré-treinamento de u
 \end{enumerate}
 % R: a
 
+% ------------------------------------------------------------------
+% Q31 — Médio (ordenação dos passos da Masked Multi-Head Attention)
+% ------------------------------------------------------------------
+\item Os passos abaixo calculam a saída de um bloco de \textit{Masked Multi-Head Attention} do \textit{decoder}, mas estão fora de ordem:
+
+\begin{center}
+\begin{tabular}{rl}
+\textbf{I.}   & Somar aos \textit{scores} a matriz $\mathbf{M}$, com $M_{ij} = -\infty$ para $j > i$ e $0$ nas demais posições. \\
+\textbf{II.}  & Concatenar as saídas das $H$ cabeças. \\
+\textbf{III.} & Calcular, em cada cabeça, os \textit{scores} $\mathbf{Q}\mathbf{K}^{\top}/\sqrt{d}$. \\
+\textbf{IV.}  & Multiplicar, em cada cabeça, a matriz de pesos da atenção por $\mathbf{V}$. \\
+\textbf{V.}   & Projetar a entrada $\mathbf{X}$ em $\mathbf{Q}$, $\mathbf{K}$ e $\mathbf{V}$ com as matrizes $\mathbf{W}_Q^i, \mathbf{W}_K^i, \mathbf{W}_V^i$ de cada cabeça. \\
+\textbf{VI.}  & Aplicar a \textit{softmax} linha a linha. \\
+\textbf{VII.} & Multiplicar o resultado por $\mathbf{W}_O$. \\
+\end{tabular}
+\end{center}
+
+Qual sequência produz a saída correta do bloco? Considere $\mathbf{X} \in \mathbb{R}^{n \times D}$, $d = D/H$, $\mathbf{W}_Q^i, \mathbf{W}_K^i, \mathbf{W}_V^i \in \mathbb{R}^{D \times d}$ e $\mathbf{W}_O \in \mathbb{R}^{Hd \times D}$.
+
+\begin{enumerate}[a)]
+    \item V, III, VI, I, IV, II, VII
+    \item V, III, I, VI, II, IV, VII
+    \item V, III, I, VI, IV, II, VII
+    \item V, III, I, VI, IV, VII, II
+    \item V, I, III, VI, IV, II, VII
+    \item III, V, I, VI, IV, II, VII
+    \item V, III, I, IV, VI, II, VII
+    \item V, II, III, I, VI, IV, VII
+\end{enumerate}
+% R: c
+
 \end{enumerate}
 
 % ============================================================
@@ -996,6 +1027,23 @@ A opção~(b) troca os papéis de \textit{query} e \textit{key}, como se a orige
 consultasse o alvo. As opções~(c) e~(d) descrevem matrizes de \textit{self-attention}
 (do \textit{decoder} e do \textit{encoder}, respectivamente), em que \textit{queries} e
 \textit{keys} vêm da mesma sequência.
+% ---
+
+% --- Solução Q31 ---
+\subsubsection*{XXX, Resposta: (c)}
+A ordem é V (projeções por cabeça) $\to$ III (\textit{scores} escalados) $\to$ I
+(máscara) $\to$ VI (\textit{softmax}) $\to$ IV (soma ponderada dos \textit{values})
+$\to$ II (concatenar) $\to$ VII ($\mathbf{W}_O$).
+A opção~(a) aplica a máscara depois da \textit{softmax}: as linhas deixam de somar $1$
+e somar $-\infty$ aos pesos produz valores sem sentido. A opção~(b) concatena antes de
+multiplicar por $\mathbf{V}$, quando as cabeças ainda não produziram saída. A
+opção~(d) aplica $\mathbf{W}_O$ antes de concatenar; $\mathbf{W}_O \in
+\mathbb{R}^{Hd \times D}$ age sobre o vetor concatenado de dimensão $H \cdot d$. A
+opção~(e) soma a máscara antes de os \textit{scores} existirem. A opção~(f) calcula
+$\mathbf{Q}\mathbf{K}^{\top}$ antes de projetar $\mathbf{X}$ em $\mathbf{Q}$ e
+$\mathbf{K}$. A opção~(g) multiplica por $\mathbf{V}$ antes da \textit{softmax},
+usando \textit{scores} com $-\infty$ como pesos. A opção~(h) concatena as projeções
+antes da atenção, misturando as cabeças antes que cada uma calcule seus pesos.
 % ---
 
 \end{document}
