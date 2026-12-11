@@ -26,7 +26,7 @@ on:
       - 'latexmkrc'
       - '.github/workflows/latex-ci.yml'
       - '!**.md'
-  # Publishing to gh-pages happens when a GitHub release is published or when
+  # Publishing to GitHub Pages happens when a GitHub release is published or when
   # the workflow is manually dispatched (Actions tab / `gh workflow run`);
   # pushes and PRs just compile to validate the sources.
   release:
@@ -127,7 +127,7 @@ jobs:
                 echo "OK: $pdffile" | tee -a "$LATEXMK_LOG"
                 COMPILED=$((COMPILED + 1))
                 SUMMARY_ROWS="${SUMMARY_ROWS}| \`${texfile}\` | Compiled |"$'\n'
-                # Stage PDF for gh-pages deployment while source path is known.
+                # Stage PDF for the Pages deployment while source path is known.
                 # Problems are organised by module to keep basenames unique.
                 if [[ "$texfile" == slides/* ]]; then
                   cp "$pdffile" "deploy/slides/$(basename "$pdffile")"
@@ -371,13 +371,13 @@ jobs:
           path: build/*.log
           if-no-files-found: ignore
 
-      - name: Upload gh-pages staging content
+      # The site is published straight from this artifact (Pages source set to
+      # "GitHub Actions"), so compiled PDFs never enter git history.
+      - name: Upload GitHub Pages artifact
         if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-pages-artifact@v4
         with:
-          name: gh-pages-content
           path: deploy/
-          if-no-files-found: warn
 
   # Teste de abertura das demos interativas (docs/): sintaxe de todo .js e
   # carregamento headless de cada página, falhando em erros de console. Roda
@@ -399,17 +399,19 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
     permissions:
-      contents: write
+      pages: write
+      id-token: write
+    # The github-pages environment must allow the refs that trigger a deploy:
+    # `main` (workflow_dispatch) and the release tags (`v*`).
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # Never cancel a deployment in progress; queue the newer one instead.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
 
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: gh-pages-content
-          path: deploy/
-
-      - name: Deploy to gh-pages
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./deploy
-          publish_branch: gh-pages
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
