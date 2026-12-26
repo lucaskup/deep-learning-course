@@ -17,6 +17,12 @@ A disciplina é pensada para estudantes de final de graduação ou início de p�
 
 Se você vai ministrar uma disciplina de Deep Learning, fique à vontade para usar e adaptar este material! 🤓👌
 
+## Uso de IA
+
+As ideias que orientaram a elaboração do material da disciplina são todas de minha autoria. Assumo integralmente a responsabilidade intelectual pelo conteúdo.
+
+Claude e GPT me ajudaram a escrever o material em LaTeX, desenhar figuras com TikZ, desenvolver as demonstrações interativas e organizar as referências bibliográficas das aulas.
+
 ## 📦 O que tem aqui
 
 | Material | Quantidade | Onde |
